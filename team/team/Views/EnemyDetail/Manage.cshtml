@@ -46,7 +46,7 @@
 
     @* asp-action="Save": 送信（サブミット）ボタンが押されたとき、EnemyDetailControllerの「Save」アクションへPOST送信する *@
     <form asp-action="Save" method="post">
-        @* CSRF（クロスサイトリクエストフォージェリ）という脆弱性対策用のセキュリティトークン（隠しフィールド）を自動生成 *@
+        @* 脆弱性対策用のセキュリティトークン（隠しフィールド）を自動生成 *@
         @Html.AntiForgeryToken()
         @* asp-for="Id": 編集対象の詳細データIDを保持する隠しフィールド（画面には見えないがデータとして送信される） *@
         <input type="hidden" asp-for="Id" />

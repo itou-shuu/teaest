@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations; // 入力検証（バリデーション属性やデータ型指定）を行うための名前空間
+﻿using System.ComponentModel.DataAnnotations; // 入力検証を行うための名前空間
 
 namespace team.Models // このクラスが所属する名前空間（モデル層）の定義
 {
@@ -15,7 +15,7 @@ namespace team.Models // このクラスが所属する名前空間（モデル�
         [Required(ErrorMessage = "パスワードは必須入力です。")] // 空っぽでの入力を禁止するバリデーション
         // 文字数の範囲を制限するバリデーション（最大16文字、最小8文字に設定。{2}に最小値の8、{1}に最大値の16が自動で入る）
         [StringLength(16, MinimumLength = 8, ErrorMessage = "パスワードは{2}桁以上、{1}桁以内で入力してください。")]
-        [DataType(DataType.Password)] // 画面（HTML）で入力する際に、文字がマスク（「●」や「＊」）されて非表示になるように指定する属性
+        [DataType(DataType.Password)] // 画面（HTML）で入力する際に、文字が伏字になるように指定する属性
         public string Password { get; set; } = string.Empty; // パスワード文字列を保持するプロパティ（初期値は空文字）
     }
 }

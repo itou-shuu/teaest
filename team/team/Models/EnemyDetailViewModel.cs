@@ -2,13 +2,13 @@
 
 namespace team.Models // このクラスが所属する名前空間（モデル層）の定義
 {
-    // 敵の詳細情報を画面（View）に表示したり、画面からの入力を受け取ったりするためのビューモデルクラス
+    // 対戦相手の詳細情報を画面（View）に表示したり、画面からの入力を受け取ったりするためのビューモデルクラス
     public class EnemyDetailViewModel
     {
         // 詳細データそのものを識別するための個別ID（データベースの主キーに対応）
         public int Id { get; set; }
 
-        // 紐づいている敵の基本データ（Enemy）のID
+        // 紐づいている対戦相手の基本データ（Enemy）のID
         public int EnemyId { get; set; }
 
         // 画面に「〇〇チームの詳細情報」と表示するために用意された、チーム名（null許容プロパティ）
@@ -26,7 +26,7 @@ namespace team.Models // このクラスが所属する名前空間（モデル�
         public string? VideoContent { get; set; } // 参考動画のリンクや内容のメモを保持するプロパティ（null許容）
 
         [StringLength(500, ErrorMessage = "弱点は{1}文字以内で入力してください。")]
-        public string? WeakPoint { get; set; } // 敵の弱点や対策メモを保持するプロパティ（null許容）
+        public string? WeakPoint { get; set; } // 対戦相手の弱点や対策メモを保持するプロパティ（null許容）
 
         [StringLength(1000, ErrorMessage = "その他情報は{1}文字以内で入力してください。")]
         public string? OtherInfo { get; set; } // 自由に入力できるその他の備考欄を保持するプロパティ（null許容）

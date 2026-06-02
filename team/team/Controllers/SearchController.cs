@@ -1,5 +1,5 @@
-﻿using System.Security.Claims; // ユーザーの識別情報（クレーム）を扱うための名前空間
-using Microsoft.AspNetCore.Authorization; // 認証・認可機能（[Authorize]属性など）を使うための名前空間
+﻿using System.Security.Claims; // ユーザーの識別情報を扱うための名前空間
+using Microsoft.AspNetCore.Authorization; // 認証・認可機能を使うための名前空間
 using Microsoft.AspNetCore.Mvc; // ASP.NET Core MVCの基本機能（ControllerやIActionResultなど）を使うための名前空間
 using team.Data; // データベースコンテキスト（ApplicationDbContext）が定義されている名前空間
 using team.Models; // ビューモデル（SearchItemViewModelなど）が定義されている名前空間
@@ -11,7 +11,7 @@ namespace team.Controllers // このクラスが所属する名前空間（コ�
     {
         private readonly EnemyModel _enemyModel; // データベース操作などのビジネスロジックをまとめたモデルクラスのプライベート変数
 
-        // コンストラクタ：コントローラー生成時にDI（依存性注入）によってDBコンテキストを受け取る
+        // コンストラクタ：コントローラー生成時にDBコンテキストを受け取る
         public SearchController(ApplicationDbContext context)
         {
             _enemyModel = new EnemyModel(context); // 受け取ったDBコンテキストを使ってEnemyModelのインスタンスを生成
@@ -25,7 +25,7 @@ namespace team.Controllers // このクラスが所属する名前空間（コ�
         [HttpGet]
         public IActionResult Index(string searchString = "")
         {
-            // ログイン中のユーザーIDと、入力された検索キーワードを元に、合致する敵データを取得する
+            // ログイン中のユーザーIDと、入力された検索キーワードを元に、合致する対戦相手データを取得する
             var rawResults = _enemyModel.GetMyEnemies(LoginUserId, searchString);
 
             // データベースから取得した生の検索結果（エンティティ）を、画面表示用のデータ（SearchItemViewModel）のリストに詰め替える
