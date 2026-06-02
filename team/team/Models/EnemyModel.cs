@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using team.Data;
+﻿using team.Data;
 using team.Entities;
 
 namespace team.Models

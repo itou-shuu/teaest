@@ -1,24 +1,44 @@
-﻿@model team.Models.Account
+﻿@* この画面（View）が、入力された登録情報（EmailやPassword）を受け取る（バインドする）ために Account 型の単一データを使用することを宣言 *@
+@model team.Models.Account
 
+@* mt-5: 上方向に大きめの余白（マージン）を持たせた、Bootstrapのレイアウト用コンテナ（外枠） *@
 <div class="container mt-5">
+    @* 画面のメインタイトル（見出しレベル2） *@
     <h2>新規ユーザー登録</h2>
+    @* ユーザーへ入力を促す補助テキスト（段落タグ） *@
     <p>情報を入力してアカウントを作成してください。</p>
 
+    @* asp-action="Register": 「登録する」ボタンが押されたとき、AccountControllerの「Register」アクションへデータをPOST送信する *@
     <form asp-action="Register" method="post">
+        @* CSRF（クロスサイトリクエストフォージェリ）という脆弱性対策用のセキュリティトークン（隠しフィールド）を自動生成 *@
         @Html.AntiForgeryToken()
+        
+        @* mb-3: 下方向に少しの余白を空ける、メールアドレス入力用のグループ *@
         <div class="mb-3">
+            @* 入力項目の名前（ラベル） *@
             <label>メールアドレス</label>
+            @* asp-for="Email": モデルの Email プロパティと連動。form-control: テキストボックスを美しく整えるBootstrapクラス *@
             <input asp-for="Email" class="form-control" />
+            @* メールアドレスの入力エラー（未入力や形式不正など）があった場合に、ここに赤文字（text-danger）でエラーを動的表示する領域 *@
             <span asp-validation-for="Email" class="text-danger"></span>
         </div>
+        
+        @* mb-3: 下方向に少しの余白を空ける、パスワード入力用のグループ *@
         <div class="mb-3">
+            @* 入力項目の名前（ラベル） *@
             <label>パスワード</label>
+            @* asp-for="Password": パスワードプロパティと連動。type="password": 入力文字が「●」などで隠れるように指定 *@
             <input asp-for="Password" type="password" class="form-control" />
+            @* パスワードの入力エラー（桁数不足など）があった場合に、ここに赤文字（text-danger）でエラーを動的表示する領域 *@
             <span asp-validation-for="Password" class="text-danger"></span>
         </div>
+        
+        @* type="submit": フォームを送信するためのボタン、btn-success: 緑色のBootstrapボタンデザインを適用 *@
         <button type="submit" class="btn btn-success">登録する</button>
     </form>
     
+    @* 区切り用の水平線（水平ルール） *@
     <hr />
+    @* asp-action="Login": すでにアカウントを持っている人のために、ログイン画面（Loginアクション）へ戻るためのリンクを配置 *@
     <a asp-action="Login">ログイン画面に戻る</a>
 </div>
