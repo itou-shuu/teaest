@@ -1,0 +1,23 @@
+﻿@model List<team.Models.EnemyDisplayItem>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between mb-3">
+        <h2>対戦相手一覧</h2>
+        <a asp-action="Create" class="btn btn-success">新規登録</a>
+    </div>
+    <table class="table table-bordered">
+        <thead class="table-light">
+            <tr><th>チーム名</th><th>戦績</th><th>操作</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.TeamName</td>
+                    <td>@item.Record</td>
+                    <td><a asp-action="Details" asp-route-id="@item.Id" class="btn btn-primary btn-sm">詳細分析</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,26 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace team.Models
+{
+    public class EnemyCreateViewModel
+    {
+        [Required(ErrorMessage = "名前は必須入力です。")]
+        [StringLength(30, ErrorMessage = "名前は{1}文字以内で入力してください。")]
+        public string Name { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "チーム名は必須入力です。")]
+        [StringLength(30, ErrorMessage = "チーム名は{1}文字以内で入力してください。")]
+        public string TeamName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "チーム名（アルファベット）は必須入力です。")]
+        [StringLength(50, ErrorMessage = "アルファベット名は{1}文字以内で入力してください。")]
+        public string AlphabetName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "戦績は必須入力です。")]
+        [StringLength(20, ErrorMessage = "戦績は{1}文字以内で入力してください。")]
+        public string Record { get; set; } = string.Empty;
+
+        [StringLength(500, ErrorMessage = "メモ・特徴は{1}文字以内で入力してください。")]
+        public string Memo { get; set; } = string.Empty;
+    }
+}

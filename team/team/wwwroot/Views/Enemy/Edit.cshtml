@@ -1,0 +1,42 @@
+﻿@model team.Models.EnemyEditViewModel
+<div class="container mt-4">
+    <h2>対戦相手の編集</h2>
+    <hr />
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <div class="mb-3">
+            <label class="form-label">名前</label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">チーム名</label>
+            <input asp-for="TeamName" class="form-control" />
+            <span asp-validation-for="TeamName" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">チーム名（アルファベット）</label>
+            <input asp-for="AlphabetName" class="form-control" />
+            <span asp-validation-for="AlphabetName" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">戦績</label>
+            <input asp-for="Record" class="form-control" />
+            <span asp-validation-for="Record" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">メモ</label>
+            <textarea asp-for="Memo" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Memo" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-success">更新する</button>
+        <a asp-controller="Search" asp-action="Index" class="btn btn-secondary">キャンセル</a>
+    </form>
+</div>

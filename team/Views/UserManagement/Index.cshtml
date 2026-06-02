@@ -1,0 +1,30 @@
+﻿@model team.Models.UserManagementIndexViewModel
+
+<div class="container mt-4">
+    <h2>ユーザー管理（アカウント一覧）</h2>
+    <hr />
+
+    <table class="table table-hover border">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>メールアドレス</th>
+                <th>パスワード（確認用）</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model.Users)
+            {
+                <tr>
+                    <td>@user.Id</td>
+                    <td>@user.Email</td>
+                    <td>@user.Password</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-danger disabled">削除</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

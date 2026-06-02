@@ -1,0 +1,25 @@
+﻿@model team.Models.Account
+
+@{
+    ViewData["Title"] = "ログイン";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-4">
+            <h2 class="text-center">@ViewData["Title"]</h2>
+            <form asp-action="Login" method="post">
+                <div class="mb-3">
+                    <label class="form-label">メールアドレス</label>
+                    <input asp-for="Email" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">パスワード</label>
+                    <input asp-for="Password" type="password" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-primary w-100">ログイン</button>
+            </form>
+            <a asp-action="Register">新規登録はこちら</a>
+        </div>
+    </div>
+</div>

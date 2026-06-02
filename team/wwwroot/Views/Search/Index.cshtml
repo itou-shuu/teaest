@@ -1,0 +1,59 @@
+﻿@model IEnumerable<team.Entities.Enemy>
+<div class="container mt-4">
+    <h2>対戦相手一覧</h2>
+    
+    <div class="d-flex justify-content-between mb-3">
+        <div>
+            <a asp-controller="Enemy" asp-action="Create" class="btn btn-primary">新規対戦相手登録</a>
+        </div>
+
+        <form asp-controller="Search" asp-action="Index" method="get" class="d-flex">
+            <input type="text" name="searchString" class="form-control me-2" placeholder="チーム名で検索..." style="width: 250px;" />
+            <button type="submit" class="btn btn-outline-success">検索</button>
+            @if (!string.IsNullOrEmpty(Context.Request.Query["searchString"]))
+            {
+                <a asp-action="Index" class="btn btn-link text-secondary">クリア</a>
+            }
+        </form>
+    </div>
+
+    <table class="table table-striped border">
+        <thead class="table-dark">
+            <tr>
+                <th>チーム名</th>
+                <th>戦績</th>
+                <th>メモ</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.TeamName (@item.AlphabetName)</td>
+                        <td>@item.Record</td>
+                        <td>@item.Memo</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a asp-controller="Enemy" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">編集</a>
+                                
+                                <form asp-controller="Enemy" asp-action="Delete" asp-route-id="@item.Id" method="post"
+                                      onsubmit="return confirm('本当に「@item.TeamName」を削除しますか？');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">削除</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="4" class="text-center text-muted">データが見つかりませんでした。</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

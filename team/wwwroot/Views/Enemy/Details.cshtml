@@ -1,0 +1,53 @@
+﻿@model team.Models.EnemyDetail
+
+@{
+    ViewData["Title"] = "対戦相手詳細";
+}
+
+<div class="container-fluid px-4" style="min-width: 1000px;">
+    <div class="text-center mb-5">
+        <h2 style="border-bottom: 3px solid #ffcc99; display: inline-block; padding-bottom: 10px;">
+            対戦相手名： @ViewBag.EnemyName
+        </h2>
+    </div>
+
+    <!-- 保存先を Save アクションに指定 -->
+    <form asp-action="Save" method="post">
+        <!-- どのデータの更新かを識別する隠しフィールド -->
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="EnemyId" />
+
+        <div class="row g-0 border border-dark text-center fw-bold bg-dark text-white" style="font-size: 1.2rem;">
+            <div class="col border-end border-light p-3">成績</div>
+            <div class="col border-end border-light p-3">勝敗</div>
+            <div class="col border-end border-light p-3">映像</div>
+            <div class="col border-end border-light p-3">弱点</div>
+            <div class="col p-3">その他</div>
+        </div>
+        
+        <div class="row g-0 border-start border-end border-bottom border-dark" style="height: 500px;">
+            <div class="col border-end border-dark p-1">
+                <textarea asp-for="Achievement" class="form-control border-0 h-100" style="resize:none;" placeholder="成績を記述..."></textarea>
+            </div>
+            <div class="col border-end border-dark p-1">
+                <textarea asp-for="MatchResult" class="form-control border-0 h-100" style="resize:none;" placeholder="対戦日時・勝率..."></textarea>
+            </div>
+            <div class="col border-end border-dark p-1">
+                <textarea asp-for="VideoContent" class="form-control border-0 h-100" style="resize:none;" placeholder="動画URLなど..."></textarea>
+            </div>
+            <div class="col border-end border-dark p-1">
+                <textarea asp-for="WeakPoint" class="form-control border-0 h-100" style="resize:none;" placeholder="弱点を記述..."></textarea>
+            </div>
+            <div class="col p-1">
+                <textarea asp-for="OtherInfo" class="form-control border-0 h-100" style="resize:none;" placeholder="その他情報を記述..."></textarea>
+            </div>
+        </div>
+
+        <div class="text-center mt-5">
+            <button type="submit" class="btn shadow-lg"
+                    style="background-color: #ffcc99; font-size: 1.8rem; padding: 20px 80px; border-radius: 15px; font-weight: bold; border: 1px solid #e6b382;">
+                分析結果を保存する
+            </button>
+        </div>
+    </form>
+</div>

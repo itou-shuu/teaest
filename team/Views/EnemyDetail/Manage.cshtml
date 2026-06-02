@@ -1,0 +1,79 @@
+﻿@model team.Models.EnemyDetail
+
+@{
+    ViewData["Title"] = "対戦相手詳細";
+}
+
+<style>
+    /* PCでの入力しやすさを優先したスタイル */
+    .enemy-table-container {
+        min-width: 1000px; /* 横幅が狭まりすぎないように固定 */
+    }
+
+    .detail-textarea {
+        resize: none;
+        font-size: 1rem;
+        line-height: 1.6;
+        padding: 15px !important;
+    }
+        /* フォーカス時に少し色を変えてどこを入力中か分かりやすくする */
+        .detail-textarea:focus {
+            background-color: #fff9f3;
+            box-shadow: none;
+        }
+
+    .grid-header {
+        background-color: #343a40;
+        color: white;
+    }
+</style>
+
+<div class="container-fluid px-4 enemy-table-container">
+    <div class="text-center mb-5">
+        <h2 style="border-bottom: 3px solid #ffcc99; display: inline-block; padding-bottom: 10px; font-weight: bold;">
+            対戦相手名： @ViewBag.EnemyName
+        </h2>
+    </div>
+
+    <form asp-action="Save" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="EnemyId" />
+
+        <!-- ヘッダー -->
+        <div class="row g-0 border border-dark text-center fw-bold grid-header" style="font-size: 1.2rem;">
+            <div class="col border-end border-dark p-3">成績</div>
+            <div class="col border-end border-dark p-3">勝敗</div>
+            <div class="col border-end border-dark p-3">映像</div>
+            <div class="col border-end border-dark p-3">弱点</div>
+            <div class="col p-3">その他</div>
+        </div>
+        
+        <!-- 入力グリッド -->
+        <div class="row g-0 border-start border-end border-bottom border-dark" style="height: 500px;">
+            <div class="col border-end border-dark h-100">
+                <textarea asp-for="Achievement" class="form-control border-0 h-100 detail-textarea" placeholder="過去の戦績など..."></textarea>
+            </div>
+            <div class="col border-end border-dark h-100">
+                <textarea asp-for="MatchResult" class="form-control border-0 h-100 detail-textarea" placeholder="対戦日時・スコア詳細..."></textarea>
+            </div>
+            <div class="col border-end border-dark h-100">
+                <textarea asp-for="VideoContent" class="form-control border-0 h-100 detail-textarea" placeholder="YouTube URL、スカウティング動画のメモ..."></textarea>
+            </div>
+            <div class="col border-end border-dark h-100">
+                <textarea asp-for="WeakPoint" class="form-control border-0 h-100 detail-textarea" placeholder="狙い目・苦手なパターン..."></textarea>
+            </div>
+            <div class="col h-100">
+                <textarea asp-for="OtherInfo" class="form-control border-0 h-100 detail-textarea" placeholder="選手の特徴、要注意人物など..."></textarea>
+            </div>
+        </div>
+
+        <!-- アクションボタン -->
+        <div class="text-center mt-5">
+            <button type="submit" class="btn shadow-lg"
+                    style="background-color: #ffcc99; font-size: 1.8rem; padding: 20px 100px; border-radius: 15px; font-weight: bold; border: 2px solid #e6b382; transition: 0.2s;">
+                この内容で登録・更新する
+            </button>
+        </div>
+    </form>
+</div>

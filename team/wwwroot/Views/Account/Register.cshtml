@@ -1,0 +1,21 @@
+﻿@model team.Models.Account
+
+<div class="container mt-5">
+    <h2>新規ユーザー登録</h2>
+    <p>情報を入力してアカウントを作成してください。</p>
+
+    <form asp-action="Register" method="post">
+        <div class="mb-3">
+            <label>メールアドレス</label>
+            <input asp-for="Email" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label>パスワード</label>
+            <input asp-for="Password" type="password" class="form-control" />
+        </div>
+        <button type="submit" class="btn btn-success">登録する</button>
+    </form>
+    
+    <hr />
+    <a asp-action="Login">ログイン画面に戻る</a>
+</div>
