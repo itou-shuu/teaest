@@ -8,24 +8,24 @@ using team.Entities; // データベースのエンティティが定義され�
 namespace team.Controllers // このクラスが所属する名前の宣言
 {
     [Authorize(AuthenticationSchemes = "MyCookieAuth")] // "MyCookieAuth"という独自のクッキー認証を必須にする
-    public class EnemyController : Controller // Controllerクラスを継承した、敵データを管理する
+    public class EnemyController : Controller // Controllerクラスを継承した、データを管理する
     {
         private readonly EnemyModel _enemyModel; // データベース操作などのビジネスロジックをまとめたモデルクラスのプライベート変数
 
-        // コントローラーが生成されるときに呼び出され、DBコンテキストを受け取る
-        public EnemyController(ApplicationDbContext context)
+        public EnemyController(ApplicationDbContext context)// コントローラーが生成されるときに呼び出され、DBコンテキストを受け取る
+
         {
-            _enemyModel = new EnemyModel(context); // 受け取ったDBコンテキストを使ってEnemyModelのインスタンスを生成
+            _enemyModel = new EnemyModel(context); // 受け取ったDBコンテキストを使ってEnemyModelの内部の型を生成
         }
 
-        // ログイン中のユーザーIDを取得するためのプライベートなプロパティ
-        private int LoginUserId
+        private int LoginUserId // ログイン中のユーザーIDを取得するための詳細情報
+
         {
             get
             {
-                // 認証情報からユーザーの識別子のクレーム（情報）を探す
+                // 認証情報からユーザーの識別子の情報を探す
                 var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
-                // クレームから取得した文字列を数値（int）に変換できるか試み、成功したらその数値を、失敗したら0を返す
+                // 情報から取得した文字列を数値（int）に変換できるか試み、成功したらその数値を、失敗したら0を返す
                 return int.TryParse(userIdClaim, out var id) ? id : 0;
             }
         }
@@ -35,10 +35,10 @@ namespace team.Controllers // このクラスが所属する名前の宣言
         [HttpGet]
         public IActionResult Index()
         {
-            // ログイン中のユーザーIDに紐づく敵の一覧をモデルから取得する）
+            // ログイン中のユーザーIDに紐づく対戦相手一覧をモデルから取得する）
             var enemies = _enemyModel.GetMyEnemies(LoginUserId, "");
 
-            // 取得したエンティティの一覧を、画面表示用のデータ（EnemyDisplayItem）のリストに詰め替える（マッピング）
+            // 取得したエンティティの一覧を、画面表示用のデータ（EnemyDisplayItem）のリストに詰め替える
             var viewModel = enemies.Select(e => new EnemyDisplayItem
             {
                 Id = e.Id, // IDをコピー
@@ -53,12 +53,12 @@ namespace team.Controllers // このクラスが所属する名前の宣言
         [HttpGet]
         public IActionResult Create()
         {
-            return View(new EnemyCreateInputModel()); // 空の入力用ビューモデルを渡して、Createビュー（入力フォーム）を表示する
+            return View(new EnemyCreateInputModel()); // 空の入力用ビューモデルを渡して、入力フォームを表示する
         }
 
         // 新規登録フォームから送信されたデータを受け取って保存するPOSTリクエスト時の処理
         [HttpPost]
-        [ValidateAntiForgeryToken] // CSRF（クロスサイトリクエストフォージェリ）という脆弱性対策のためのセキュリティトークン検証
+        [ValidateAntiForgeryToken] //脆弱性対策のためのセキュリティトークン検証
         public IActionResult Create(EnemyCreateInputModel viewModel)
         {
             // 入力値のエラーチェック（必須項目が空でないかなど）。ルールに違反していれば処理を中断する
@@ -87,11 +87,11 @@ namespace team.Controllers // このクラスが所属する名前の宣言
         [HttpGet]
         public IActionResult Edit(int id)
         {
-            // 指定されたIDの敵データを取得する（他人のデータを盗み見られないよう、ログイン中ユーザーIDによるセキュリティチェック付き）
+            // 指定されたIDの対戦相手のデータを取得する（他人のデータを盗み見られないよう、ログイン中ユーザーIDによるセキュリティチェック付き）
             var enemy = _enemyModel.GetByIdWithSecurity(id, LoginUserId);
             if (enemy == null) // データが見つからない、または他人のデータである場合
             {
-                return Forbid(); // アクセス拒否（403 Forbidden）のエラー画面を返す
+                return Forbid(); // アクセス拒否　エラー画面を返す
             }
 
             // データベースから取得したエンティティを、編集画面用のデータ（EnemyEditViewModel）に詰め替える
@@ -137,7 +137,7 @@ namespace team.Controllers // このクラスが所属する名前の宣言
 
         // 削除ボタンが押されたときに実行されるPOSTリクエスト時の処理（対象データのIDを受け取る）
         [HttpPost]
-        [ValidateAntiForgeryToken] // CSRF対策用のセキュリティトークン検証
+        [ValidateAntiForgeryToken] // セキュリティトークン検証
         public IActionResult Delete(int id)
         {
             // 指定されたIDのデータを削除する（他人のデータを勝手に消せないよう、ログイン中ユーザーIDによる所有者チェック付き）

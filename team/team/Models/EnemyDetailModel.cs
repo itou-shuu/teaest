@@ -3,7 +3,7 @@ using team.Entities; // データベースのエンティティ（Enemyクラス
 
 namespace team.Models // このクラスが所属する名前空間（モデル層）の定義
 {
-    // 敵の詳細情報（EnemyDetail）に関するデータベース操作やビジネスロジックを集約するクラス
+    // 対戦相手の詳細情報（EnemyDetail）に関するデータベース操作やビジネスロジックを集約するクラス
     public class EnemyDetailModel
     {
         private readonly ApplicationDbContext _context; // データベースへの接続・操作を担当するコンテキスト変数の定義
@@ -15,17 +15,17 @@ namespace team.Models // このクラスが所属する名前空間（モデル�
         }
 
         // データの取得、または存在しない場合の新規作成（準備）処理
-        // 引数として、対象の敵ID（enemyId）を受け取る
+        // 引数として、対象の対戦相手ID（enemyId）を受け取る
         public EnemyDetail GetOrCreateDetail(int enemyId)
         {
-            // まず、EnemyDetailsテーブルの中から、敵ID（EnemyId）が一致する最初のレコードを検索する
+            // まず、EnemyDetailsテーブルの中から、対戦相手ID（EnemyId）が一致する最初のレコードを検索する
             // 「??」はnull合体演算子：左側の検索結果がnull（データが存在しない）だった場合、右側の「new EnemyDetail...」を実行して返す
             return _context.EnemyDetails.FirstOrDefault(d => d.EnemyId == enemyId)
-                   ?? new EnemyDetail { EnemyId = enemyId }; // 存在しなければ、敵IDだけをセットした中身が空の新しいインスタンスを作って返す
+                   ?? new EnemyDetail { EnemyId = enemyId }; // 存在しなければ、対戦相手IDだけをセットした中身が空の新しいインスタンスを作って返す
         }
 
         // 対戦相手の基本情報を検索する処理
-        // 引数として、対象の敵ID（enemyId）を受け取る
+        // 引数として、対象の対戦相手ID（enemyId）を受け取る
         // 戻り値の「Enemy?」：データが見つからない場合は null を返す可能性があることを示している
         public Enemy? FindEnemy(int enemyId)
         {

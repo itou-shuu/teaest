@@ -3,7 +3,7 @@ using team.Models; // データの構造（EnemyDetailクラスなど）が定�
 
 namespace team.Services // このクラスが所属する名前空間（ビジネスロジックやデータ操作を専門に行う「サービス層」）の定義
 {
-    // 敵の詳細情報（EnemyDetail）に関するデータベース操作を専門に担当するサービスクラス
+    // 対戦相手の詳細情報（EnemyDetail）に関するデータベース操作を専門に担当するサービスクラス
     public class EnemyDetailService
     {
         private readonly ApplicationDbContext _context; // データベースへの接続・操作を担当するコンテキスト変数の定義
@@ -15,13 +15,13 @@ namespace team.Services // このクラスが所属する名前空間（ビジ�
         }
 
         // データの取得、またはデータが存在しない場合の新規作成（準備）処理
-        // 引数として、対象の敵ID（enemyId）を受け取る
+        // 引数として、対象の対戦相手ID（enemyId）を受け取る
         public EnemyDetail GetOrCreate(int enemyId)
         {
-            // まず、EnemyDetailsテーブルの中から、敵ID（EnemyId）が引数と一致する最初のレコードを検索する
+            // まず、EnemyDetailsテーブルの中から、対戦相手ID（EnemyId）が引数と一致する最初のレコードを検索する
             // 「??」はnull合体演算子：左側の検索結果がnull（データがまだ無い）だった場合、右側の「new EnemyDetail...」を実行して返す
             return _context.EnemyDetails.FirstOrDefault(d => d.EnemyId == enemyId)
-                   ?? new EnemyDetail { EnemyId = enemyId }; // 存在しなければ、敵IDだけをセットした中身が空の新しいインスタンスを生成して返す
+                   ?? new EnemyDetail { EnemyId = enemyId }; // 存在しなければ、対戦相手IDだけをセットした中身が空の新しいインスタンスを生成して返す
         }
 
         // データの保存（追加、または更新）を自動で判別して実行する処理

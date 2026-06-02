@@ -10,28 +10,28 @@
 <div class="container mt-5">
     @* row justify-content-center: 子要素の列（コラム）を画面の左右中央に配置する設定 *@
     <div class="row justify-content-center">
-        @* col-md-4: パソコンなどの大画面（md以上）のときに、画面の横幅を12分割したうちの「4つ分」の幅に制限する（すっきりした横幅にする） *@
+        @* col-md-4: パソコンなどの大画面のときに、画面の横幅を12分割したうちの「4つ分」の幅に制限する *@
         <div class="col-md-4">
             @* text-center: タイトル文字を中央寄せで表示（ViewDataから渡された「ログイン」が表示される） *@
             <h2 class="text-center">@ViewData["Title"]</h2>
             
             @* asp-action="Login": 送信（サブミット）ボタンが押されたとき、AccountControllerの「Login」アクションへデータをPOST送信する *@
             <form asp-action="Login" method="post">
-                @* CSRF（クロスサイトリクエストフォージェリ）という脆弱性対策用のセキュリティトークン（隠しフィールド）を自動生成 *@
+                @* C脆弱性対策用のセキュリティトークン（隠しフィールド）を自動生成 *@
                 @Html.AntiForgeryToken()
                 
                 @* mb-3: 下方向に少しの余白を空ける、メールアドレス入力欄のグループ *@
                 <div class="mb-3">
                     @* form-label: Bootstrapスタイルの入力用ラベル（項目名） *@
                     <label class="form-label">メールアドレス</label>
-                    @* asp-for="Email": モデルの Email プロパティと連動。form-control: 横幅いっぱいに広がる綺麗な入力ボックスにするBootstrapクラス *@
+                    @* asp-for="Email": モデルの Email プロパティと連動。form-control: 横に広がる綺麗な入力ボックスにするBootstrapクラス *@
                     <input asp-for="Email" class="form-control" />
                 </div>
                 
                 @* mb-3: 下方向に少しの余白を空ける、パスワード入力欄のグループ *@
                 <div class="mb-3">
                     <label class="form-label">パスワード</label>
-                    @* asp-for="Password": パスワードプロパティと連動。type="password": 入力した文字が「●」などで隠れるように指定 *@
+                    @* asp-for="Password": パスワードプロパティと連動。type="password": 入力した文字が隠れるように指定 *@
                     <input asp-for="Password" type="password" class="form-control" />
                     @* パスワードの入力エラー（文字数不足など）があった場合に、ここに赤文字（text-danger）でメッセージを動的に表示する領域 *@
                     <span asp-validation-for="Password" class="text-danger"></span>

@@ -3,14 +3,14 @@
 
 @* mt-5: 上方向に大きめの余白（マージン）を持たせた、Bootstrapのレイアウト用コンテナ（外枠） *@
 <div class="container mt-5">
-    @* 画面のメインタイトル（見出しレベル2） *@
+    @* 画面のメインタイトル *@
     <h2>新規ユーザー登録</h2>
     @* ユーザーへ入力を促す補助テキスト（段落タグ） *@
     <p>情報を入力してアカウントを作成してください。</p>
 
     @* asp-action="Register": 「登録する」ボタンが押されたとき、AccountControllerの「Register」アクションへデータをPOST送信する *@
     <form asp-action="Register" method="post">
-        @* CSRF（クロスサイトリクエストフォージェリ）という脆弱性対策用のセキュリティトークン（隠しフィールド）を自動生成 *@
+        @* 脆弱性対策用のセキュリティトークン（隠しフィールド）を自動生成 *@
         @Html.AntiForgeryToken()
         
         @* mb-3: 下方向に少しの余白を空ける、メールアドレス入力用のグループ *@
@@ -37,7 +37,7 @@
         <button type="submit" class="btn btn-success">登録する</button>
     </form>
     
-    @* 区切り用の水平線（水平ルール） *@
+    @* 区切り用の水平線 *@
     <hr />
     @* asp-action="Login": すでにアカウントを持っている人のために、ログイン画面（Loginアクション）へ戻るためのリンクを配置 *@
     <a asp-action="Login">ログイン画面に戻る</a>

@@ -10,12 +10,12 @@ namespace team.Controllers//このファイルのクラスが team.Controllers �
     {                                          //これによりWebブラウザからのリクエストを処理できるようになります
 
         private readonly ApplicationDbContext _context;//クラス内部で使い回すためのプライベートな変数を宣言しています,データベース操作用
-        private readonly AccountModel _accountModel;//認証や登録のビジネスロジック処理用
+        private readonly AccountModel _accountModel;//認証や登録処理用
         //readonly をつけることで、初期化時以外での誤った書き換えを防ぎます
         public AccountController(ApplicationDbContext context)//最初に実行されるコード,この後のコードを書きやすくするコード
         {
-            _context = context;//受け取ったデータを _context に保存それを利用して
-            _accountModel = new AccountModel(context);//設計図を基に作成して _accountModel に代入
+            _context = context;//受け取ったデータを _context に保存
+            _accountModel = new AccountModel(context);//設計図を基に作成 _accountModel に代入
         }
 
         [HttpGet]
@@ -35,14 +35,14 @@ namespace team.Controllers//このファイルのクラスが team.Controllers �
                     new Claim(ClaimTypes.Name, user.Email)
                 };//ログインするユーザーの情報のリストを作成しています
 
-                var claimsIdentity = new ClaimsIdentity(claims, "MyCookieAuth");//作成した情報のリストをまとめ、「MyCookieAuth」という認証方式の身分証明書を作成します
+                var claimsIdentity = new ClaimsIdentity(claims, "MyCookieAuth");//作成した情報のリストをまとめ、「MyCookieAuth（ブラウザに情報を保存）」という認証方式の身分証明書を作成します
 
                 await HttpContext.SignInAsync("MyCookieAuth",//身分証明書を元に、実際のログイン処理を行います。ブラウザに認証用のクッキー
                     new ClaimsPrincipal(claimsIdentity));//が発行され、以後ブラウザはログイン状態として認識されます
 
                 HttpContext.Session.SetInt32("LoginUserId", user.Id);//サーバー側の一時保存領域に、ログインしたユーザーの IDを "LoginUserId" という名前で保存
 
-                return RedirectToAction("Index", "Search");//ログインが成功したので画面を強制移動（
+                return RedirectToAction("Index", "Search");//ログインが成功したので画面を検索画面へ遷移
             }
 
             ViewBag.Error = "メールアドレスまたはパスワードが違います。";//認証失敗した場合の処理
@@ -54,7 +54,7 @@ namespace team.Controllers//このファイルのクラスが team.Controllers �
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Register(Account model)//フォームに入力された新規会員情報がmodel に格納
+        public IActionResult Register(Account model)//フォームに入力された新規会員情報がmodelに格納
         {
             if (!ModelState.IsValid)//入力チェックを行います
             {

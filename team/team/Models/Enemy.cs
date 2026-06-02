@@ -3,25 +3,25 @@
     // データベースの「Enemy」テーブルの1行（レコード）のデータを表すエンティティクラス
     public class Enemy
     {
-        // 敵データの識別子（データベース内で自動採番される主キー：Primary KeyとなるID）
+        // 対戦相手データの識別子（データベース内で自動採番される主キー：Primary KeyとなるID）
         public int Id { get; set; }
 
-        // この敵データを登録したユーザーのID（AccountsテーブルのIdと紐づく外部キーとしての役割）
+        // この対戦相手データを登録したユーザーのID（AccountsテーブルのIdと紐づく外部キーとしての役割）
         public int UserId { get; set; }
 
-        // 敵の名前（初期値として空文字を設定。データベース上では文字列型の列になる）
+        // 対戦相手の名前（初期値として空文字を設定。データベース上では文字列型の列になる）
         public string Name { get; set; } = string.Empty;
 
-        // 敵のアルファベット表記名（初期値として空文字を設定）
+        // 対戦相手のアルファベット表記名（初期値として空文字を設定）
         public string AlphabetName { get; set; } = string.Empty;
 
-        // 敵が所属するチーム名（初期値として空文字を設定）
+        // 対戦相手が所属するチーム名（初期値として空文字を設定）
         public string TeamName { get; set; } = string.Empty;
 
         // 対戦成績や過去の記録（初期値として空文字を設定）
         public string Record { get; set; } = string.Empty;
 
-        // 敵に関するメモや特徴のテキスト（初期値として空文字を設定。データベース上では長文テキスト用の列になる）
+        // 対戦相手に関するメモや特徴のテキスト（初期値として空文字を設定。データベース上では長文テキスト用の列になる）
         public string Memo { get; set; } = string.Empty;
     }
 }

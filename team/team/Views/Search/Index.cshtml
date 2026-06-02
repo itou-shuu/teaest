@@ -63,7 +63,7 @@
                             @* d-flex gap-1: ボタン同士の間に少しだけ等間隔の隙間（ギャップ）を空けて横並びにする *@
                             <div class="d-flex gap-1">
                                
-                                @* 「管理」ボタン：EnemyDetailController の Manage アクションへ、敵の個別ID（enemyId）を渡して遷移する（水色ボタン） *@
+                                @* 「管理」ボタン：EnemyDetailController の Manage アクションへ、対戦相手の個別ID（enemyId）を渡して遷移する（水色ボタン） *@
                                 <a asp-controller="EnemyDetail" asp-action="Manage" asp-route-enemyId="@item.Id" class="btn btn-sm btn-info text-white">管理</a>
 
                                 @* 「編集」ボタン：EnemyController の Edit アクションへ、データの主キー（id）を渡して遷移する（青枠ボタン） *@

@@ -5,12 +5,12 @@ using Microsoft.AspNetCore.Authorization; // 認証・認可機能（[Authorize]
 
 namespace team.Controllers // このクラスが所属する名前空間（コントローラー層）の定義
 {
-    [Authorize(AuthenticationSchemes = "MyCookieAuth")] // "MyCookieAuth"というクッキー認証を必須にする（管理者用画面などに設定されることが多い）
+    [Authorize(AuthenticationSchemes = "MyCookieAuth")] // "MyCookieAuth"というクッキー認証を必須にする
     public class UserManagementController : Controller // Controllerクラスを継承した、ユーザー管理を行うためのコントローラー
     {
         private readonly ApplicationDbContext _context; // データベース接続を保持するためのプライベート変数
 
-        // コンストラクタ：コントローラー生成時にDI（依存性注入）によってDBコンテキストを受け取る
+        // コンストラクタ：コントローラー生成時にDBコンテキストを受け取る
         public UserManagementController(ApplicationDbContext context)
         {
             _context = context; // 受け取ったDBコンテキストをクラス内の変数に保存
@@ -19,19 +19,19 @@ namespace team.Controllers // このクラスが所属する名前空間（コ�
         // ユーザー一覧画面を表示するためのアクションメソッド（デフォルトでGETリクエストに対応）
         public IActionResult Index()
         {
-            // ユーザー操作用のビジネスロジックモデルのインスタンスを生成（※この変数 users は下で使われていません）
+            // ユーザー操作用のビジネスロジックモデルの設計図を基に生成
             var accountModel = new team.Models.AccountModel(_context);
-            var users = accountModel.GetAllUsers(); // 全ユーザー情報を取得（内部ロジック用と推測されます）
+            var users = accountModel.GetAllUsers(); // 全ユーザー情報を取得
 
             // データベースの Accounts テーブルから直接、すべてのユーザーレコードをリストとして取得する
             var rawUsers = _context.Accounts.ToList();
 
-            // 取得した生のユーザーデータを、画面表示用のデータ（UserListViewModel）のリストに詰め替える（マッピング）
+            // 取得した生のユーザーデータを、画面表示用のデータ（UserListViewModel）のリストに詰め替える
             var viewModel = rawUsers.Select(u => new UserListViewModel
             {
                 Id = u.Id, // モデルのIdプロパティに、ユーザーの識別子（Id）を設定
                 ID = u.Id, // 表記揺れ対策、または異なるコンポーネント用のIDプロパティに設定
-                UserId = u.Id, // さらに別のID用プロパティに設定（3つとも同じユーザーIDを入れています）
+                UserId = u.Id, // さらに別のID用プロパティに設定
                 UserName = u.Email // 画面表示上の「ユーザー名」として、登録されているメールアドレス（Email）を設定
             }).ToList(); // 詰め替えたデータをリスト形式に変換
 
@@ -39,7 +39,6 @@ namespace team.Controllers // このクラスが所属する名前空間（コ�
         }
 
         // 指定されたIDのユーザーを削除するためのGETアクション（対象ユーザーの id をURLから受け取る）
-        // ※セキュリティの観点から、実際の運用ではデータの削除は [HttpPost] での実装が推奨されます
         [HttpGet]
         public IActionResult Delete(int id)
         {
