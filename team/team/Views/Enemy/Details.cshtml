@@ -1,48 +1,77 @@
-﻿@model team.Models.EnemyDetail
+﻿@* この画面（View）が、データベースの構造に直接紐づく EnemyDetail 型の単一データ（オブジェクト）を受け取ることを宣言 *@
+@model team.Models.EnemyDetail
 
 @{
+    // レイアウト共通ファイル（_Layout.cshtmlなど）に、このページのタイトル（ブラウザのタブ名など）として「対戦相手詳細」という文字列を渡す処理
     ViewData["Title"] = "対戦相手詳細";
 }
 
+@* container-fluid: 横幅いっぱいに広がる外枠、px-4: 左右に少しの余白、style="min-width: 1000px;": 5列の入力テーブルが狭まりすぎて崩れないように最小横幅を固定 *@
 <div class="container-fluid px-4" style="min-width: 1000px;">
+    @* text-center: 中央寄せ、mb-5: 下方向に大きめの余白（マージン）を空ける *@
     <div class="text-center mb-5">
+        @* 下側にオレンジ色の太線（border-bottom）を引いた見出しタイトル。コントローラー側から「ViewBag.EnemyName」に渡されたチーム名を動的に表示 *@
         <h2 style="border-bottom: 3px solid #ffcc99; display: inline-block; padding-bottom: 10px;">
             対戦相手名： @ViewBag.EnemyName
         </h2>
     </div>
 
+    @* asp-action="Save": 送信（サブミット）ボタンが押されたとき、対応するコントローラーの「Save」アクションへPOST送信する *@
     <form asp-action="Save" method="post">
+        @* CSRF（クロスサイトリクエストフォージェリ）という脆弱性対策用のセキュリティトークン（隠しフィールド）を自動生成 *@
         @Html.AntiForgeryToken()
+        @* asp-for="Id": 編集対象の詳細データ自身のIDを保持する隠しフィールド（画面には見えないがデータとして送信される） *@
         <input type="hidden" asp-for="Id" />
+        @* asp-for="EnemyId": 紐づいている対戦相手（基本情報）のIDを保持する隠しフィールド *@
         <input type="hidden" asp-for="EnemyId" />
 
+        @* テーブルの見出し行。row g-0: 列同士の隙間をゼロにする、border border-dark: 黒い外枠線を付ける、bg-dark text-white: 背景を黒・文字を白にする *@
         <div class="row g-0 border border-dark text-center fw-bold bg-dark text-white" style="font-size: 1.2rem;">
+            @* 5つの列見出し。col: 横幅を均等に5分割、border-end border-light: 隣の列との境界線（右側）に白い線を引く、p-3: 内側余白 *@
             <div class="col border-end border-light p-3">成績</div>
             <div class="col border-end border-light p-3">勝敗</div>
             <div class="col border-end border-light p-3">映像</div>
             <div class="col border-end border-light p-3">弱点</div>
-            <div class="col p-3">その他</div>
+            <div class="col p-3">その他</div> @* 最後の列なので右側の境界線（border-end）は無し *@
         </div>
         
+        @* テーブルの入力データ行。border-start border-end border-bottom border-dark: 上側以外の3辺に黒枠線を引く、height: 500px: 高さを500pxに固定 *@
         <div class="row g-0 border-start border-end border-bottom border-dark" style="height: 500px;">
-            <div class="col border-end border-dark p-1">
+            
+            @* 【1列目：成績】 col: 均等幅、border-end border-dark: 右側に黒線、p-1: 内側にわずかな余白、h-100: 高さを100%いっぱいに広げる *@
+            <div class="col border-end border-dark p-1 h-100">
+                @* asp-for="Achievement": モデルの成績プロパティと連動。form-control: 綺麗な入力ボックスにするBootstrapクラス。border-0: 枠線を消す、style="resize:none;": マウスによるサイズ変更を禁止 *@
                 <textarea asp-for="Achievement" class="form-control border-0 h-100" style="resize:none;" placeholder="成績を記述..."></textarea>
             </div>
-            <div class="col border-end border-dark p-1">
+            
+            @* 【2列目：勝敗】 *@
+            <div class="col border-end border-dark p-1 h-100">
+                @* asp-for="MatchResult": 勝敗プロパティと連動 *@
                 <textarea asp-for="MatchResult" class="form-control border-0 h-100" style="resize:none;" placeholder="対戦日時・勝率..."></textarea>
             </div>
-            <div class="col border-end border-dark p-1">
+            
+            @* 【3列目：映像】 *@
+            <div class="col border-end border-dark p-1 h-100">
+                @* asp-for="VideoContent": 映像プロパティと連動 *@
                 <textarea asp-for="VideoContent" class="form-control border-0 h-100" style="resize:none;" placeholder="動画URLなど..."></textarea>
             </div>
-            <div class="col border-end border-dark p-1">
+            
+            @* 【4列目：弱点】 *@
+            <div class="col border-end border-dark p-1 h-100">
+                @* asp-for="WeakPoint": 弱点プロパティと連動 *@
                 <textarea asp-for="WeakPoint" class="form-control border-0 h-100" style="resize:none;" placeholder="弱点を記述..."></textarea>
             </div>
-            <div class="col p-1">
+            
+            @* 【5列目：その他】（最後の列なので border-end は無し） *@
+            <div class="col p-1 h-100">
+                @* asp-for="OtherInfo": その他プロパティと連動 *@
                 <textarea asp-for="OtherInfo" class="form-control border-0 h-100" style="resize:none;" placeholder="その他情報を記述..."></textarea>
             </div>
         </div>
 
+        @* mt-5: 上方向に大きめの余白を空け、送信ボタンを中央に配置するエリア *@
         <div class="text-center mt-5">
+            @* type="submit": フォームを送信するボタン。shadow-lg: 大きめの影を付ける、background-color/border-radius: 薄いオレンジ色で角丸（15px）の大きなボタンデザイン *@
             <button type="submit" class="btn shadow-lg"
                     style="background-color: #ffcc99; font-size: 1.8rem; padding: 20px 80px; border-radius: 15px; font-weight: bold; border: 1px solid #e6b382;">
                 分析結果を保存する
@@ -50,3 +79,6 @@
         </div>
     </form>
 </div>
+
+@* このファイルのPC内における保存場所（ローカルパス）を示すリンク（開発環境での確認用タグ） *@
+<a href="c:\users\nagoya-study051\source\repos\teaest\team\team\views\enemy\details.cshtml">c:\users\nagoya-study051\source\repos\teaest\team\team\views\enemy\details.cshtml</a>

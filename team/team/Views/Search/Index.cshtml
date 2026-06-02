@@ -1,50 +1,79 @@
-﻿@model List<team.Models.SearchItemViewModel>
+﻿@* この画面（View）が、SearchItemViewModelの「リスト（List<T>）」をデータとして受け取ることを宣言する記述 *@
+@model List<team.Models.SearchItemViewModel>
+
+@* mt-4: 上方向に程よい余白（マージン）を持たせた、Bootstrapのレイアウト用コンテナ（外枠） *@
 <div class="container mt-4">
+    @* 画面のメインタイトル（見出しレベル2） *@
     <h2>対戦相手一覧</h2>
     
+    @* d-flex justify-content-between: 左右の両端に子要素を振り分けて配置する、mb-3: 下マージンを少し空ける *@
     <div class="d-flex justify-content-between mb-3">
+        @* 左側：新規登録ボタンの配置エリア *@
         <div>
+            @* asp-controller: EnemyControllerの、asp-action: Createアクション（登録画面）へ遷移する青い（btn-primary）ボタン *@
             <a asp-controller="Enemy" asp-action="Create" class="btn btn-primary">新規対戦相手登録</a>
         </div>
 
+        @* 右側：検索フォームの配置エリア（method="get" により、入力内容がURLパラメーターとして送信される） *@
         <form asp-controller="Search" asp-action="Index" method="get" class="d-flex">
+            @* CSRF（クロスサイトリクエストフォージェリ）対策用のセキュリティトークンを埋め込む（※GETメソッドでは通常不要ですが、安全のために記述されています） *@
             @Html.AntiForgeryToken()
+            @* ユーザーが検索キーワードを入力するテキストボックス。name="searchString" がコントローラーの引数名と連動する *@
             <input type="text" name="searchString" class="form-control me-2" placeholder="チーム名で検索..." style="width: 250px;" />
+            @* 検索を実行するための、緑枠（btn-outline-success）の送信ボタン *@
             <button type="submit" class="btn btn-outline-success">検索</button>
+            @* もしも現在、URLのパラメーターに「searchString」が含まれている（＝すでに検索を実行している）状態の場合 *@
             @if (!string.IsNullOrEmpty(Context.Request.Query["searchString"]))
             {
+                @* 検索をリセットして初期の一覧状態に戻すための「クリア」リンクボタン *@
                 <a asp-action="Index" class="btn btn-link text-secondary">クリア</a>
             }
         </form>
     </div>
 
+    @* table-striped: 1行ごとに背景色の縞模様（グレーと白）をつける、border: 外枠線を付けるBootstrapテーブル *@
     <table class="table table-striped border">
+        @* テーブルのヘッダー部分（背景を暗めの色「table-dark」に指定） *@
         <thead class="table-dark">
             <tr>
+                @* 各列の見出しタイトル（4列構成） *@
                 <th>チーム名</th>
                 <th>戦績</th>
                 <th>メモ</th>
                 <th>操作</th>
             </tr>
         </thead>
+        @* テーブルのデータ本体（中身）部分 *@
         <tbody>
+            @* コントローラーから渡されたモデル（対戦相手リスト）に、データが1件でも存在するかチェック *@
             @if (Model.Any())
             {
+                @* リストにあるデータの件数分、ループ（繰り返し）処理を行う *@
                 @foreach (var item in Model)
                 {
                     <tr>
+                        @* チーム名を表示。後ろにカッコ書きでアルファベット名も並べて表示（例：日本代表 (SAMURAI BLUE)） *@
                         <td>@item.TeamName (@item.AlphabetName)</td>
+                        @* 对战成绩を表示（例：3勝1敗） *@
                         <td>@item.Record</td>
+                        @* 登録されている特徴やメモのテキストを表示 *@
                         <td>@item.Memo</td>
+                        @* 各種操作ボタン（管理、編集、削除）をまとめるセル *@
                         <td>
+                            @* d-flex gap-1: ボタン同士の間に少しだけ等間隔の隙間（ギャップ）を空けて横並びにする *@
                             <div class="d-flex gap-1">
                                
+                                @* 「管理」ボタン：EnemyDetailController の Manage アクションへ、敵の個別ID（enemyId）を渡して遷移する（水色ボタン） *@
                                 <a asp-controller="EnemyDetail" asp-action="Manage" asp-route-enemyId="@item.Id" class="btn btn-sm btn-info text-white">管理</a>
 
+                                @* 「編集」ボタン：EnemyController の Edit アクションへ、データの主キー（id）を渡して遷移する（青枠ボタン） *@
                                 <a asp-controller="Enemy" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">編集</a>
                                 
+                                @* 「削除」ボタン：安全のためにリンクではなく、formによるPOST送信（method="post"）を行う *@
+                                @* onsubmit: 削除ボタンが押されてフォームが送信される直前に、JavaScriptで「本当に削除しますか？」の確認ダイアログを出す *@
                                 <form asp-controller="Enemy" asp-action="Delete" asp-route-id="@item.Id" method="post"
                                       onsubmit="return confirm('本当に「@item.TeamName」を削除しますか？');">
+                                    @* 実際の削除処理を実行する、赤枠（btn-outline-danger）のボタン *@
                                     <button type="submit" class="btn btn-sm btn-outline-danger">削除</button>
                                 </form>
                             </div>
@@ -52,9 +81,10 @@
                     </tr>
                 }
             }
-            else
+            else@* 検索結果や登録データが「ゼロ件」だった場合の分岐処理 *@
             {
                 <tr>
+                    @* colspan="4": 4列分のセルを1つに結合し、中央寄せ（text-center）・薄グレー文字（text-muted）でメッセージを出す *@
                     <td colspan="4" class="text-center text-muted">データが見つかりませんでした。</td>
                 </tr>
             }

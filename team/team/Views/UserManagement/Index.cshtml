@@ -1,29 +1,45 @@
-﻿@model IEnumerable<team.Models.UserListViewModel>
+﻿@* この画面（View）が、UserListViewModelの「複数データの集まり（IEnumerable）」をデータとして受け取ることを宣言する記述 *@
+@model IEnumerable<team.Models.UserListViewModel>
 
+@* mt-4: 上方向に程よい余白（マージン）を持たせた、Bootstrapのレイアウト用コンテナ（外枠） *@
 <div class="container mt-4">
+    @* 画面のメインタイトル（見出しレベル2） *@
     <h2>ユーザー管理（アカウント一覧）</h2>
+    @* 区切り用の水平線（水平ルール） *@
     <hr />
 
+    @* table-hover: 行にマウスを乗せたときに背景色が変わる、border: 枠線を付ける、Bootstrapスタイルのテーブル *@
     <table class="table table-hover border">
+        @* テーブルのヘッダー部分（背景を暗めの色「table-dark」に指定） *@
         <thead class="table-dark">
             <tr>
+                @* 各列の見出しの見出し見出し見出しタイトル（ID、メールアドレス、操作ボタン用） *@
                 <th>ID</th>
                 <th>メールアドレス</th>
                 <th>操作</th>
             </tr>
         </thead>
+        @* テーブルのデータ本体（中身）部分 *@
         <tbody>
+            @* コントローラーから渡されたモデル（ユーザーリスト）の件数分、ループ（繰り返し）処理を行う *@
             @foreach (var user in Model)
             {
                 <tr>
+                    @* ループ中のユーザーの「Id」をテキストとしてセルに表示（@はC#の変数を展開する記号） *@
                     <td>@user.Id</td>
+                    @* ループ中のユーザーの「UserName（中身はEmail）」をセルに表示 *@
                     <td>@user.UserName</td>
+                    @* 操作ボタン（削除リンク）を配置するセル *@
                     <td>
+                        @* asp-controller: 遷移先のコントローラー名、asp-action: 実行するアクション名 *@
+                        @* asp-route-id: 削除対象を特定するために、URLパラメーターとしてユーザーのIdを付与する（例: /UserManagement/Delete/5） *@
+                        @* class: 小さめ（btn-sm）で、赤枠（btn-outline-danger）のBootstrapボタンデザインを適用 *@
+                        @* onclick: ボタンがクリックされた際、ブラウザ標準の確認ダイアログを表示し、「キャンセル」が押されたら削除処理を中断（falseを返す）するJavaScript *@
                         <a asp-controller="UserManagement"
-                           asp-action="Delete"
-                           asp-route-id="@user.Id"
-                           class="btn btn-sm btn-outline-danger"
-                           onclick="return confirm('本当にこのユーザーを削除しますか？');">
+                               asp-action="Delete"
+                               asp-route-id="@user.Id"
+                               class="btn btn-sm btn-outline-danger"
+                               onclick="return confirm('本当にこのユーザーを削除しますか？');">
                             削除
                         </a>
                     </td>

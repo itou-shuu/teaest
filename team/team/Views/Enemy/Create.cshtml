@@ -1,40 +1,61 @@
-﻿@model team.Models.EnemyCreateInputModel
+﻿@* この画面（View）が、入力された登録情報を受け取るために EnemyCreateInputModel 型の単一データを使用することを宣言 *@
+@model team.Models.EnemyCreateInputModel
+
+@* mt-4: 上方向に程よい余白（マージン）を持たせた、Bootstrapのレイアウト用コンテナ（外枠） *@
 <div class="container mt-4">
+    @* 画面のメインタイトル（見出しレベル2） *@
     <h2>新規対戦相手登録</h2>
+    @* もしもコントローラー側から「ViewBag.DebugMessage」にデバッグ用の文字列（一時的なメッセージなど）が渡されている場合 *@
     @if (ViewBag.DebugMessage != null)
     {
+        @* alert alert-info: 水色の案内ボックススタイルで、そのデバッグメッセージを画面に表示する *@
         <div class="alert alert-info">@ViewBag.DebugMessage</div>
     }
+    @* 区切り用の水平線（水平ルール） *@
     <hr />
 
+    @* asp-action="Create": 「登録する」ボタンが押されたとき、対応するコントローラーの「Create」アクション（通常はEnemyController）へデータをPOST送信する *@
     <form asp-action="Create" method="post">
+        @* CSRF（クロスサイトリクエストフォージェリ）という脆弱性対策用のセキュリティトークン（隠しフィールド）を自動生成 *@
         @Html.AntiForgeryToken()
         
+        @* mb-3: 下方向に少しの余白を空ける、チーム名入力用のグループ *@
         <div class="mb-3">
+            @* form-label: Bootstrapスタイルの入力用ラベル（項目名） *@
             <label class="form-label">チーム名</label>
+            @* asp-for="TeamName": モデルの TeamName プロパティと連動。placeholder: ボックスが空のときに薄く表示する入力例 *@
             <input asp-for="TeamName" class="form-control" placeholder="例：岡崎アタッカーズ" />
+            @* チーム名の入力エラー（未入力や文字数オーバーなど）があった場合に、ここに赤文字（text-danger）でエラーメッセージを動的表示する領域 *@
             <span asp-validation-for="TeamName" class="text-danger"></span>
         </div>
 
+        @* mb-3: 下方向に少しの余白を空ける、チーム名（アルファベット）入力用のグループ *@
         <div class="mb-3">
             <label class="form-label">チーム名（アルファベット）</label>
+            @* asp-for="AlphabetName": アルファベット表記のプロパティと連動 *@
             <input asp-for="AlphabetName" class="form-control" placeholder="例：Okazaki Attackers" />
             <span asp-validation-for="AlphabetName" class="text-danger"></span>
         </div>
 
+        @* mb-3: 下方向に少しの余白を空ける、戦績入力用のグループ *@
         <div class="mb-3">
             <label class="form-label">戦績</label>
+            @* asp-for="Record": 戦績プロパティと連動 *@
             <input asp-for="Record" class="form-control" placeholder="例：3勝1敗" />
             <span asp-validation-for="Record" class="text-danger"></span>
         </div>
 
+        @* mb-3: 下方向に少しの余白を空ける、メモ・特徴入力用のグループ *@
         <div class="mb-3">
             <label class="form-label">メモ・特徴</label>
+            @* asp-for="Memo": メモプロパティと連動。rows="3": 縦の大きさをあらかじめ3行分の高さに指定した複数行入力ボックス *@
             <textarea asp-for="Memo" class="form-control" rows="3"></textarea>
             <span asp-validation-for="Memo" class="text-danger"></span>
         </div>
 
+        @* type="submit": フォームを送信するためのボタン、btn-primary: 青色のBootstrapボタンデザインを適用 *@
         <button type="submit" class="btn btn-primary">登録する</button>
+        @* asp-controller="Search" asp-action="Index": 登録をやめたいときのために、検索・一覧画面（SearchControllerのIndexアクション）へ戻るグレーのボタンを配置 *@
         <a asp-controller="Search" asp-action="Index" class="btn btn-secondary">戻る</a>
     </form>
 </div>
