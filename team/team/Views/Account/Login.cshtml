@@ -14,12 +14,20 @@
         <div class="col-md-4">
             @* text-center: タイトル文字を中央寄せで表示（ViewDataから渡された「ログイン」が表示される） *@
             <h2 class="text-center">@ViewData["Title"]</h2>
-            
+
+            @* 👇【ここを追加！】コントローラーでログイン失敗時にセットされたエラーメッセージがあれば、赤いボックスで表示する *@
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger text-center" role="alert">
+                    @ViewBag.Error
+                </div>
+            }
+
             @* asp-action="Login": 送信（サブミット）ボタンが押されたとき、AccountControllerの「Login」アクションへデータをPOST送信する *@
             <form asp-action="Login" method="post">
-                @* C脆弱性対策用のセキュリティトークン（隠しフィールド）を自動生成 *@
+                @* CSRF脆弱性対策用のセキュリティトークン（隠しフィールド）を自動生成 *@
                 @Html.AntiForgeryToken()
-                
+
                 @* mb-3: 下方向に少しの余白を空ける、メールアドレス入力欄のグループ *@
                 <div class="mb-3">
                     @* form-label: Bootstrapスタイルの入力用ラベル（項目名） *@
@@ -27,7 +35,7 @@
                     @* asp-for="Email": モデルの Email プロパティと連動。form-control: 横に広がる綺麗な入力ボックスにするBootstrapクラス *@
                     <input asp-for="Email" class="form-control" />
                 </div>
-                
+
                 @* mb-3: 下方向に少しの余白を空ける、パスワード入力欄のグループ *@
                 <div class="mb-3">
                     <label class="form-label">パスワード</label>
@@ -36,13 +44,13 @@
                     @* パスワードの入力エラー（文字数不足など）があった場合に、ここに赤文字（text-danger）でメッセージを動的に表示する領域 *@
                     <span asp-validation-for="Password" class="text-danger"></span>
                 </div>
-                
+
                 @* type="submit": フォームを送信するためのボタン、btn-primary: 青色のBootstrapボタン、w-100: 横幅を100%いっぱいに広げる *@
                 <button type="submit" class="btn btn-primary w-100">ログイン</button>
             </form>
-            
+
             @* asp-action="Register": まだアカウントがない人のために、新規登録画面（Registerアクション）へ遷移するリンクを配置 *@
-            <a asp-action="Register">新規登録はこちら</a>
+            <a asp-action="Register" class="d-block text-center mt-3">新規登録はこちら</a>
         </div>
     </div>
 </div>

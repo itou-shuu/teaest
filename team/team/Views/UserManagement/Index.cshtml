@@ -8,12 +8,30 @@
     @* 区切り用の水平線（水平ルール） *@
     <hr />
 
+    @* 💡【機能追加】コントローラーから「他人のアカウント削除をブロックした警告メッセージ」が届いていたら、赤いアラートを動的表示する *@
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>⚠️ アクセス拒否:</strong> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @* 💡【機能追加】自アカウントの削除が正常に完了したメッセージが届いていたら、緑色のアラートを表示する *@
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <strong>✓ 完了:</strong> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
     @* table-hover: 行にマウスを乗せたときに背景色が変わる、border: 枠線を付ける、Bootstrapスタイルのテーブル *@
     <table class="table table-hover border">
         @* テーブルのヘッダー部分（背景を暗めの色「table-dark」に指定） *@
         <thead class="table-dark">
             <tr>
-                @* 各列の見出しの見出し見出し見出しタイトル（ID、メールアドレス、操作ボタン用） *@
+                @* 各列の見出しタイトル（ID、メールアドレス、操作ボタン用） *@
                 <th>ID</th>
                 <th>メールアドレス</th>
                 <th>操作</th>
@@ -25,7 +43,7 @@
             @foreach (var user in Model)
             {
                 <tr>
-                    @* ループ中のユーザーの「Id」をテキストとしてセルに表示（@はC#の変数を展開する記号） *@
+                    @* ループ中のユーザーの「Id」をテキストとしてセルに表示 *@
                     <td>@user.Id</td>
                     @* ループ中のユーザーの「UserName（中身はEmail）」をセルに表示 *@
                     <td>@user.UserName</td>
@@ -36,10 +54,10 @@
                         @* class: 小さめ（btn-sm）で、赤枠（btn-outline-danger）のBootstrapボタンデザインを適用 *@
                         @* onclick: ボタンがクリックされた際、ブラウザ標準の確認ダイアログを表示し、「キャンセル」が押されたら削除処理を中断（falseを返す）するJavaScript *@
                         <a asp-controller="UserManagement"
-                               asp-action="Delete"
-                               asp-route-id="@user.Id"
-                               class="btn btn-sm btn-outline-danger"
-                               onclick="return confirm('本当にこのユーザーを削除しますか？');">
+                           asp-action="Delete"
+                           asp-route-id="@user.Id"
+                           class="btn btn-sm btn-outline-danger"
+                           onclick="return confirm('本当にこのユーザーを削除しますか？');">
                             削除
                         </a>
                     </td>

@@ -39,5 +39,25 @@ namespace team.Models // このクラスが所属する名前空間（モデル�
         {
             return _context.Accounts.ToList(); // Accountsテーブルに保存されているすべてのデータを一括で取得し、リストに変換して返す
         }
+        public bool DeleteAccount(int userId)
+        {
+            // 1. データベースから削除対象のユーザーをIDで検索する
+            var user = _context.Accounts.FirstOrDefault(u => u.Id == userId);
+
+            // 2. もしユーザーが見つからなければ、削除失敗（false）として処理を抜ける
+            if (user == null)
+            {
+                return false;
+            }
+
+            // 3. 見つかったユーザーデータを削除対象としてセットする
+            _context.Accounts.Remove(user);
+
+            // 4. データベースに変更を反映（保存）する
+            _context.SaveChanges();
+
+            // 5. 無事に削除できたら成功（true）を返す
+            return true;
+        }
     }
 }

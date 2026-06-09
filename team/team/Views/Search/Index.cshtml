@@ -1,9 +1,9 @@
 ﻿@* この画面（View）が、SearchItemViewModelの「リスト（List<T>）」をデータとして受け取ることを宣言する記述 *@
 @model List<team.Models.SearchItemViewModel>
 
-@* mt-4: 上方向に程よい余白（マージン）を持たせた、Bootstrapのレイアウト用コンテナ（外枠） *@
+@* mt-4: 上方向に程よい余白を持たせた、Bootstrapのレイアウト用コンテナ（外枠） *@
 <div class="container mt-4">
-    @* 画面のメインタイトル（見出しレベル2） *@
+    @* 画面のメインタイトル *@
     <h2>対戦相手一覧</h2>
     
     @* d-flex justify-content-between: 左右の両端に子要素を振り分けて配置する、mb-3: 下マージンを少し空ける *@
@@ -31,7 +31,7 @@
         </form>
     </div>
 
-    @* table-striped: 1行ごとに背景色の縞模様（グレーと白）をつける、border: 外枠線を付けるBootstrapテーブル *@
+    @* table-striped: 1行ごとに背景色の縞模様をつける、border: 外枠線を付けるBootstrapテーブル *@
     <table class="table table-striped border">
         @* テーブルのヘッダー部分（背景を暗めの色「table-dark」に指定） *@
         <thead class="table-dark">

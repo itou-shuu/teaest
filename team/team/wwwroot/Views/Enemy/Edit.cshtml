@@ -1,42 +1,66 @@
-﻿@model team.Models.EnemyEditViewModel
-<div class="container mt-4">
+﻿@* この画面（View）が、編集対象のデータを受け取るために EnemyEditViewModel 型の単一データを使用することを宣言 *@
+@model team.Models.EnemyEditViewModel
+
+@* mt-4: 上方向に程よい余白（マージン）を持たせた、Bootstrapのレイアウト用コンテナ（外枠） *@
+<div class="container mt-4 mb-5">
+    @* 画面のメインタイトル *@
     <h2>対戦相手の編集</h2>
+    @* 区切り用の水平線 *@
     <hr />
+
+    @* asp-action="Edit": 「更新する」ボタンが押されたとき、対応するコントローラーの「Edit」アクションへデータをPOST送信する *@
     <form asp-action="Edit" method="post">
+        @* 脆弱性対策用のセキュリティトークン（隠しフィールド）を自動生成 *@
         @Html.AntiForgeryToken()
+        @* asp-for="Id": どのデータを上書きするかを特定するため、データベース上の主キー（ID）を保持する隠しフィールド *@
         <input type="hidden" asp-for="Id" />
 
-        <div class="mb-3">
-            <label class="form-label">名前</label>
-            <input asp-for="Name" class="form-control" />
-            <span asp-validation-for="Name" class="text-danger"></span>
-        </div>
-
+        @* mb-3: 下方向に少しの余白を空ける、チーム名入力用のグループ *@
         <div class="mb-3">
             <label class="form-label">チーム名</label>
-            <input asp-for="TeamName" class="form-control" />
+            @* asp-for="TeamName": チーム名プロパティと連動 *@
+            <input asp-for="TeamName" class="form-control" placeholder="例：岡崎アタッカーズ" />
             <span asp-validation-for="TeamName" class="text-danger"></span>
         </div>
 
+        @* mb-3: 下方向に少しの余白を空ける、チーム名（アルファベット）入力用のグループ *@
         <div class="mb-3">
             <label class="form-label">チーム名（アルファベット）</label>
-            <input asp-for="AlphabetName" class="form-control" />
+            @* inputmode="url" と pattern 属性で日本語入力をガード＆英字キーボードを自動起動 *@
+            <input asp-for="AlphabetName" type="text" inputmode="url" class="form-control" pattern="^[A-Za-z0-9\s]+$" placeholder="例：Okazaki Attackers" />
             <span asp-validation-for="AlphabetName" class="text-danger"></span>
         </div>
 
+        @* 【戦績の数値入力グループ】Record の代わりに Wins（勝数）と Losses（敗数）を美しく配置 *@
         <div class="mb-3">
             <label class="form-label">戦績</label>
-            <input asp-for="Record" class="form-control" />
-            <span asp-validation-for="Record" class="text-danger"></span>
+            <div class="input-group">
+                @* 勝数入力欄（type="number" で数値しか打てないようにし、min="0" でマイナス値を禁止） *@
+                <input type="number" asp-for="Wins" class="form-control" min="0" placeholder="0" />
+                <span class="input-group-text">勝</span>
+
+                @* 敗数入力欄 *@
+                <input type="number" asp-for="Losses" class="form-control" min="0" placeholder="0" />
+                <span class="input-group-text">敗</span>
+            </div>
+            <span asp-validation-for="Wins" class="text-danger"></span>
+            <span asp-validation-for="Losses" class="text-danger"></span>
         </div>
 
+        @* mb-3: 下方向に少しの余白を空ける、メモ入力用のグループ *@
         <div class="mb-3">
-            <label class="form-label">メモ</label>
-            <textarea asp-for="Memo" class="form-control" rows="3"></textarea>
+            <label class="form-label">メモ・特徴</label>
+            @* asp-for="Memo": メモプロパティと連動。プレースホルダーに日本語の指示を追加 *@
+            <textarea asp-for="Memo" class="form-control" rows="3" placeholder="相手チームの特徴や対策用のメモを入力してください（空欄でもOK）"></textarea>
             <span asp-validation-for="Memo" class="text-danger"></span>
         </div>
 
-        <button type="submit" class="btn btn-success">更新する</button>
-        <a asp-controller="Search" asp-action="Index" class="btn btn-secondary">キャンセル</a>
+        @* ボタンの見切れを防止するため、広めの余白（mt-4）を持たせた領域 *@
+        <div class="mt-4">
+            @* type="submit": フォームの入力内容を確定して送信するためのボタン、btn-success: 緑色のBootstrapボタンデザインを適用 *@
+            <button type="submit" class="btn btn-success">更新する</button>
+            @* 編集をキャンセルしたいときのために、検索・一覧画面（SearchControllerのIndexアクション）へ戻るグレーのボタンを配置 *@
+            <a asp-controller="Search" asp-action="Index" class="btn btn-secondary">キャンセル</a>
+        </div>
     </form>
 </div>

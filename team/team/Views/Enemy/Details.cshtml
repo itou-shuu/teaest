@@ -8,19 +8,28 @@
 
 @* container-fluid: 横幅いっぱいに広がる外枠、px-4: 左右に少しの余白、style="min-width: 1000px;": 5列の入力テーブルが狭まりすぎて崩れないように最小横幅を固定 *@
 <div class="container-fluid px-4" style="min-width: 1000px;">
-    @* text-center: 中央寄せ、mb-5: 下方向に大きめの余白（マージン）を空ける *@
-    <div class="text-center mb-5">
+
+    @* text-center: 中央寄せ、mb-4: 下方向に適度な余白を空ける *@
+    <div class="text-center mb-4">
         @* 下側にオレンジ色の太線（border-bottom）を引いた見出しタイトル。コントローラー側から「ViewBag.EnemyName」に渡されたチーム名を動的に表示 *@
         <h2 style="border-bottom: 3px solid #ffcc99; display: inline-block; padding-bottom: 10px;">
             対戦相手名： @ViewBag.EnemyName
         </h2>
     </div>
 
+    @* 💡【ここを大改造！】テーブルの上、一番目立つところに「動画リンクへジャンプするボタン」を独立して配置！ *@
+    <div class="text-center mb-4">
+        <button type="button" id="jumpVideoBtn" class="btn btn-primary shadow"
+                style="font-size: 1.2rem; padding: 12px 50px; font-weight: bold; border-radius: 8px; background-color: #0d6efd; border: none; color: white;">
+            🎥 3列目の「映像URL」を別タブで開く
+        </button>
+    </div>
+
     @* asp-action="Save": 送信（サブミット）ボタンが押されたとき、対応するコントローラーの「Save」アクションへPOST送信する *@
     <form asp-action="Save" method="post">
         @* CSRF（クロスサイトリクエストフォージェリ）という脆弱性対策用のセキュリティトークン（隠しフィールド）を自動生成 *@
         @Html.AntiForgeryToken()
-        @* asp-for="Id": 編集対象の詳細データ自身のIDを保持する隠しフィールド（画面には見えないがデータとして送信される） *@
+        @* asp-for="Id": 編集対象の詳細データ自身のIDを保持する隠しフィールド *@
         <input type="hidden" asp-for="Id" />
         @* asp-for="EnemyId": 紐づいている対戦相手（基本情報）のIDを保持する隠しフィールド *@
         <input type="hidden" asp-for="EnemyId" />
@@ -34,51 +43,67 @@
             <div class="col border-end border-light p-3">弱点</div>
             <div class="col p-3">その他</div> @* 最後の列なので右側の境界線（border-end）は無し *@
         </div>
-        
+
         @* テーブルの入力データ行。border-start border-end border-bottom border-dark: 上側以外の3辺に黒枠線を引く、height: 500px: 高さを500pxに固定 *@
         <div class="row g-0 border-start border-end border-bottom border-dark" style="height: 500px;">
-            
-            @* 【1列目：成績】 col: 均等幅、border-end border-dark: 右側に黒線、p-1: 内側にわずかな余白、h-100: 高さを100%いっぱいに広げる *@
+
+            @* 【1列目：成績】 *@
             <div class="col border-end border-dark p-1 h-100">
-                @* asp-for="Achievement": モデルの成績プロパティと連動。form-control: 綺麗な入力ボックスにするBootstrapクラス。border-0: 枠線を消す、style="resize:none;": マウスによるサイズ変更を禁止 *@
-                <textarea asp-for="Achievement" class="form-control border-0 h-100" style="resize:none;" placeholder="成績を記述..."></textarea>
+                <textarea asp-for="Achievement" class="form-control border-0 h-100" style="resize:none;" placeholder="過去の戦績など..."></textarea>
             </div>
-            
+
             @* 【2列目：勝敗】 *@
             <div class="col border-end border-dark p-1 h-100">
-                @* asp-for="MatchResult": 勝敗プロパティと連動 *@
-                <textarea asp-for="MatchResult" class="form-control border-0 h-100" style="resize:none;" placeholder="対戦日時・勝率..."></textarea>
+                <textarea asp-for="MatchResult" class="form-control border-0 h-100" style="resize:none;" placeholder="対戦日時・スコア詳細..."></textarea>
             </div>
-            
-            @* 【3列目：映像】 *@
+
+            @* 【3列目：映像】元のスクショ通りのきれいな枠を維持しつつ、JavaScriptがURLを読み取れるように id="videoText" だけ追加 *@
             <div class="col border-end border-dark p-1 h-100">
-                @* asp-for="VideoContent": 映像プロパティと連動 *@
-                <textarea asp-for="VideoContent" class="form-control border-0 h-100" style="resize:none;" placeholder="動画URLなど..."></textarea>
+                <textarea id="videoText" asp-for="VideoContent" class="form-control border-0 h-100" style="resize:none;" placeholder="動画URLなど..."></textarea>
             </div>
-            
+
             @* 【4列目：弱点】 *@
             <div class="col border-end border-dark p-1 h-100">
-                @* asp-for="WeakPoint": 弱点プロパティと連動 *@
-                <textarea asp-for="WeakPoint" class="form-control border-0 h-100" style="resize:none;" placeholder="弱点を記述..."></textarea>
+                <textarea asp-for="WeakPoint" class="form-control border-0 h-100" style="resize:none;" placeholder="狙い目・苦手なパターン..."></textarea>
             </div>
-            
-            @* 【5列目：その他】（最後の列なので border-end は無し） *@
+
+            @* 【5列目：その他】 *@
             <div class="col p-1 h-100">
-                @* asp-for="OtherInfo": その他プロパティと連動 *@
-                <textarea asp-for="OtherInfo" class="form-control border-0 h-100" style="resize:none;" placeholder="その他情報を記述..."></textarea>
+                <textarea asp-for="OtherInfo" class="form-control border-0 h-100" style="resize:none;" placeholder="選手の特徴、要注意人物など..."></textarea>
             </div>
         </div>
 
         @* mt-5: 上方向に大きめの余白を空け、送信ボタンを中央に配置するエリア *@
         <div class="text-center mt-5">
-            @* type="submit": フォームを送信するボタン。shadow-lg: 大きめの影を付ける、background-color/border-radius: 薄いオレンジ色で角丸（15px）の大きなボタンデザイン *@
             <button type="submit" class="btn shadow-lg"
                     style="background-color: #ffcc99; font-size: 1.8rem; padding: 20px 80px; border-radius: 15px; font-weight: bold; border: 1px solid #e6b382;">
-                分析結果を保存する
+                この内容で登録・更新する
             </button>
         </div>
     </form>
 </div>
 
-@* このファイルのPC内における保存場所（ローカルパス）を示すリンク（開発環境での確認用タグ） *@
-<a href="c:\users\nagoya-study051\source\repos\teaest\team\team\views\enemy\details.cshtml">c:\users\nagoya-study051\source\repos\teaest\team\team\views\enemy\details.cshtml</a>
+@* 💡 上のボタンが押されたときに、3列目の長いURLをしっかり読み取ってジャンプするJavaScript *@
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var videoText = document.getElementById("videoText");
+        var jumpBtn = document.getElementById("jumpVideoBtn");
+
+        jumpBtn.addEventListener("click", function () {
+            var url = videoText.value.trim();
+
+            if (url === "") {
+                alert("3列目の「映像」欄にURLが入力されていません！");
+                return;
+            }
+
+            // http や https から始まっていなければ自動で補完
+            if (!url.startsWith("http://") && !url.startsWith("https://")) {
+                url = "https://" + url;
+            }
+
+            // 新しいタブで開く
+            window.open(url, '_blank', 'noopener,noreferrer');
+        });
+    });
+</script>

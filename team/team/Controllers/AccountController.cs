@@ -73,5 +73,28 @@ namespace team.Controllers//このファイルのクラスが team.Controllers �
 
             return RedirectToAction("Login");//ログアウトが完了したので、ログイン画面へ
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            // 1. セッションから、今操作している人のIDを取り出す
+            int? currentLoginUserId = HttpContext.Session.GetInt32("LoginUserId");
+
+            // 2. データベースからアカウントを消す（モデルを呼び出す）
+            bool isDeleted = _accountModel.DeleteAccount(id);
+
+            if (isDeleted)
+            {
+                // 3. 消したIDが「自分自身」だったら
+                if (currentLoginUserId == id)
+                {
+                    // すでに上にある「Logout」の処理へ横流しして、安全にログイン画面へ飛ばす
+                    return RedirectToAction("Logout");
+                }
+            }
+
+            // 自分以外（管理者が他の人を消したなど）なら、ユーザー一覧画面（仮）に戻す
+            return RedirectToAction("Index", "Search");
+        }
     }
 }
