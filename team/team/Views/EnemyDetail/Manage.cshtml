@@ -1,115 +1,184 @@
-﻿@* この画面（View）が、EnemyDetailViewModel型の単一データ（オブジェクト）を受け取ることを宣言 *@
+﻿@* この画面（View）が、EnemyDetailViewModel型のデータを受け取ることを宣言 *@
 @model team.Models.EnemyDetailViewModel
 
 @{
-    // レイアウト共通ファイル（_Layout.cshtmlなど）に、このページのタイトル（ブラウザのタブ名など）を渡す処理
     ViewData["Title"] = "対戦相手詳細";
 }
 
 <style>
-    /* この画面（ビュー）だけで適用する独自CSSスタイルの定義 */
-    
     .enemy-table-container {
-        min-width: 1000px; /* 画面が小さくなっても、5列の入力テーブルが狭まりすぎて崩れないように最小横幅を固定 */
+        min-width: 1000px;
     }
 
     .detail-textarea {
-        resize: none; /* ユーザーがマウスで入力欄の大きさを勝手に変えられないように固定 */
-        font-size: 1rem; /* 入力文字の大きさを標準サイズに設定 */
-        line-height: 1.6; /* 行間を少し広げて文字を読みやすくする */
-        padding: 15px !important; /* 入力欄の内側に15ピクセルの余白を強制（!important）付与 */
+        resize: none;
+        font-size: 1rem;
+        line-height: 1.6;
+        padding: 15px !important;
+        transition: background-color 0.2s;
     }
-        /* 入力欄にカーソルが当たった（フォーカスされた）時のスタイル変更 */
-        .detail-textarea:focus {
-            background-color: #fff9f3; /* どこを入力しているか分かりやすいよう、背景を薄いオレンジ色にする */
-            box-shadow: none; /* Bootstrap標準の青い光（外枠の影）を消す */
-        }
+    /* 💡 編集モードの時の入力欄の背景色 */
+    .edit-mode-bg {
+        background-color: #ffffff !important;
+    }
+    /* 💡 閲覧モード（入力不可）の時の入力欄の背景色 */
+    .view-mode-bg {
+        background-color: #f8f9fa !important; /* 薄いグレーにして入力できないことを表現 */
+        cursor: not-allowed;
+    }
+
+    .detail-textarea:focus:not([readonly]) {
+        background-color: #fff9f3 !important;
+        box-shadow: none;
+    }
 
     .grid-header {
-        background-color: #343a40; /* テーブルのヘッダー（見出し部分）の背景色を濃いグレー（ダークカラー）にする */
-        color: white; /* ヘッダーの文字色を白にする */
+        background-color: #343a40;
+        color: white;
     }
 </style>
 
-@* container-fluid: 横幅いっぱいに広がるコンテナ、px-4: 左右に少しの余白、enemy-table-container: 上記で定義した最小幅1000pxを適用 *@
 <div class="container-fluid px-4 enemy-table-container">
-    @* text-center: 中央寄せ、mb-5: 下方向に大きめの余白（マージン）を空ける *@
-    <div class="text-center mb-5">
-        @* 下側にオレンジ色の太線（border-bottom）を引いた、おしゃれな見出しタイトル。コントローラーから受け取った「チーム名」を動的に表示 *@
-        <h2 style="border-bottom: 3px solid #ffcc99; display: inline-block; padding-bottom: 10px; font-weight: bold;">
+
+    @* ヘッダーエリア：タイトルと「モード切り替えボタン」を横並びに配置 *@
+    <div class="d-flex justify-content-between align-items-center mb-5 pb-2" style="border-bottom: 3px solid #ffcc99;">
+        <h2 class="mb-0" style="font-weight: bold;">
             対戦相手名： @Model.TeamName
         </h2>
+
+        @* 💡【ここが主役！】入力切り替えボタン *@
+        <button type="button" id="btnToggleMode" class="btn btn-primary fw-bold px-4 py-2 shadow-sm">
+            🔒 編集モードに切り替える
+        </button>
     </div>
 
-    @* モデル全体に関わるエラー（特定の項目に属さないエラーなど）があった場合に、ここに赤文字でまとめて表示する領域 *@
     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-    @* asp-action="Save": 送信（サブミット）ボタンが押されたとき、EnemyDetailControllerの「Save」アクションへPOST送信する *@
     <form asp-action="Save" method="post">
-        @* 脆弱性対策用のセキュリティトークン（隠しフィールド）を自動生成 *@
         @Html.AntiForgeryToken()
-        @* asp-for="Id": 編集対象の詳細データIDを保持する隠しフィールド（画面には見えないがデータとして送信される） *@
         <input type="hidden" asp-for="Id" />
-        @* asp-for="EnemyId": 紐づく対戦相手（基本情報）のIDを保持する隠しフィールド *@
         <input type="hidden" asp-for="EnemyId" />
 
-        @* テーブルの見出し行。row g-0: 列同士の隙間をゼロにする、border/border-dark: 黒い外枠線を付ける、fw-bold: 太字 *@
+        @* テーブルの見出し行 *@
         <div class="row g-0 border border-dark text-center fw-bold grid-header" style="font-size: 1.2rem;">
-            @* 5つの列見出し。col: 横幅を均等に5分割、border-end/border-dark: 隣の列との境界線（右側）に黒線を引く、p-3: 内側余白 *@
             <div class="col border-end border-dark p-3">成績</div>
             <div class="col border-end border-dark p-3">勝敗</div>
-            <div class="col border-end border-dark p-3">映像</div>
+            <div class="col border-end border-dark p-3">映像（URL）</div>
             <div class="col border-end border-dark p-3">弱点</div>
-            <div class="col p-3">その他</div> @* 最後の列なので右側の境界線（border-end）は無し *@
+            <div class="col p-3">その他</div>
         </div>
 
-        @* テーブルの入力データ行。border-start border-end border-bottom border-dark: 上側以外の3辺に黒枠線を引く、height: 500px: 高さを500pxに固定 *@
+        @* テーブルのデータ行（初期状態は閲覧モードなので、すべての textarea に readonly を付与） *@
         <div class="row g-0 border-start border-end border-bottom border-dark" style="height: 500px;">
-            
-            @* 【1列目：成績】 col: 均等幅、border-end/border-dark: 右側に黒線、h-100: 高さを100%（500px）いっぱいに広げる *@
+
+            @* 【1列目：成績】 *@
             <div class="col border-end border-dark h-100">
-                @* asp-for="Achievement": ビューモデルの成績プロパティと連動。border-0: textarea自体の標準枠線を消す、detail-textarea: 上記の独自スタイル *@
-                <textarea asp-for="Achievement" class="form-control border-0 h-100 detail-textarea" placeholder="過去の戦績など..."></textarea>
-                @* 入力エラー（文字数超過など）があった場合に、入力欄の下に赤文字でエラーメッセージを表示する領域（ps-2: 左側に少し余白） *@
-                <span asp-validation-for="Achievement" class="text-danger ps-2" style="font-size: 0.8rem;"></span>
+                <textarea asp-for="Achievement" class="form-control border-0 h-100 detail-textarea view-mode-bg" placeholder="過去の戦績など..." readonly></textarea>
             </div>
-            
+
             @* 【2列目：勝敗】 *@
             <div class="col border-end border-dark h-100">
-                @* asp-for="MatchResult": 勝敗プロパティと連動 *@
-                <textarea asp-for="MatchResult" class="form-control border-0 h-100 detail-textarea" placeholder="対戦日時・スコア詳細..."></textarea>
-                <span asp-validation-for="MatchResult" class="text-danger ps-2" style="font-size: 0.8rem;"></span>
+                <textarea asp-for="MatchResult" class="form-control border-0 h-100 detail-textarea view-mode-bg" placeholder="対戦日時・スコア詳細..." readonly></textarea>
             </div>
-            
-            @* 【3列目：映像】 *@
-            <div class="col border-end border-dark h-100">
-                @* asp-for="VideoContent": 映像プロパティと連動 *@
-                <textarea asp-for="VideoContent" class="form-control border-0 h-100 detail-textarea" placeholder="YouTube URL、スカウティング動画のメモ..."></textarea>
-                <span asp-validation-for="VideoContent" class="text-danger ps-2" style="font-size: 0.8rem;"></span>
+
+            @* 【3列目：映像】 💡閲覧モード時は、URLが入っていればダブルクリックやボタンでジャンプ可能に *@
+            <div class="col border-end border-dark h-100 position-relative">
+                <textarea asp-for="VideoContent" id="videoInputField" class="form-control border-0 h-100 detail-textarea view-mode-bg" placeholder="YouTube URLなど..." readonly></textarea>
+
+                @* 💡閲覧モードの時に、URLがあれば浮かび上がる「ジャンプ用ショートカットボタン」 *@
+                @if (!string.IsNullOrEmpty(Model.VideoContent))
+                {
+                    var targetUrl = Model.VideoContent.Trim();
+                    var isUrl = targetUrl.StartsWith("http") || targetUrl.Contains(".com") || targetUrl.Contains("youtu");
+
+                    if (isUrl)
+                    {
+                        if (!targetUrl.StartsWith("http://") && !targetUrl.StartsWith("https://")) { targetUrl = "https://" + targetUrl; }
+
+                        <div id="videoJumpOverlay" class="position-absolute bottom-0 end-0 m-2" style="z-index: 10;">
+                            <a href="@targetUrl" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-dark fw-bold shadow-sm opacity-75">
+                                🔗 映像リンクを開く
+                            </a>
+                        </div>
+                    }
+                }
             </div>
-            
+
             @* 【4列目：弱点】 *@
             <div class="col border-end border-dark h-100">
-                @* asp-for="WeakPoint": 弱点プロパティと連動 *@
-                <textarea asp-for="WeakPoint" class="form-control border-0 h-100 detail-textarea" placeholder="狙い目・苦手なパターン..."></textarea>
-                <span asp-validation-for="WeakPoint" class="text-danger ps-2" style="font-size: 0.8rem;"></span>
+                <textarea asp-for="WeakPoint" class="form-control border-0 h-100 detail-textarea view-mode-bg" placeholder="狙い目・苦手なパターン..." readonly></textarea>
             </div>
-            
-            @* 【5列目：その他】（最後の列なので border-end は無し） *@
+
+            @* 【5列目：その他】 *@
             <div class="col h-100">
-                @* asp-for="OtherInfo": その他プロパティと連動 *@
-                <textarea asp-for="OtherInfo" class="form-control border-0 h-100 detail-textarea" placeholder="選手の特徴、要注意人物など..."></textarea>
-                <span asp-validation-for="OtherInfo" class="text-danger ps-2" style="font-size: 0.8rem;"></span>
+                <textarea asp-for="OtherInfo" class="form-control border-0 h-100 detail-textarea view-mode-bg" placeholder="選手の特徴、要注意人物など..." readonly></textarea>
             </div>
         </div>
 
-        @* mt-5: 上方向に大きめの余白を空け、送信ボタンを配置するエリア *@
+        @* 画面下部：登録・更新ボタン（💡初期状態は非表示、またはクリックできないように制御） *@
         <div class="text-center mt-5">
-            @* type="submit": フォームを送信するボタン。shadow-lg: 大きめの影を付ける、background-color/border-radius: 薄いオレンジ色で角丸（15px）の大きなボタンデザイン *@
-            <button type="submit" class="btn shadow-lg"
-                    style="background-color: #ffcc99; font-size: 1.8rem; padding: 20px 100px; border-radius: 15px; font-weight: bold; border: 2px solid #e6b382; transition: 0.2s;">
+            <button type="submit" id="btnSubmitForm" class="btn shadow-lg" disabled
+                    style="background-color: #cccccc; color: #666666; font-size: 1.8rem; padding: 20px 100px; border-radius: 15px; font-weight: bold; border: 2px solid #b3b3b3; transition: 0.2s; cursor: not-allowed;">
                 この内容で登録・更新する
             </button>
         </div>
     </form>
+
+    <div class="text-center mt-3">
+        <a asp-controller="Search" asp-action="Index" class="text-secondary" style="text-decoration: none;">➔ 一覧に戻る</a>
+    </div>
 </div>
+
+@* 💡 モード切り替えを制御するJavaScriptスクリプト *@
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // 初期状態は「閲覧モード（isEditMode = false）」
+            let isEditMode = false;
+
+            $('#btnToggleMode').on('click', function () {
+                isEditMode = !isEditMode; // モードを反転
+
+                if (isEditMode) {
+                    // 🔓 【編集モード（入力・更新ができる状態）】
+                    $(this).text('🔒 閲覧モード（編集ロック）に戻す').removeClass('btn-primary').addClass('btn-warning');
+
+                    // 全てのtextareaのロックを解除し、背景色を白にする
+                    $('.detail-textarea').removeAttr('readonly').removeClass('view-mode-bg').addClass('edit-mode-bg');
+
+                    // 更新ボタンを活性化（クリック可能にする）
+                    $('#btnSubmitForm').removeAttr('disabled')
+                                       .css({'background-color': '#ffcc99', 'color': '#000000', 'border': '2px solid #e6b382', 'cursor': 'pointer'});
+
+                    // 映像のリンク用ショートカットボタンを非表示にする
+                    $('#videoJumpOverlay').fadeOut(100);
+
+                } else {
+                    // 🔒 【閲覧モード（入力・更新ができない状態）】
+                    $(this).text('🔓 編集モードに切り替える').removeClass('btn-warning').addClass('btn-primary');
+
+                    // 全てのtextareaを再びロック（readonly）し、背景色をグレーにする
+                    $('.detail-textarea').attr('readonly', true).removeClass('edit-mode-bg').addClass('view-mode-bg');
+
+                    // 更新ボタンを非活性化（クリック不可にする）
+                    $('#btnSubmitForm').attr('disabled', true)
+                                       .css({'background-color': '#cccccc', 'color': '#666666', 'border': '2px solid #b3b3b3', 'cursor': 'not-allowed'});
+
+                    // 映像のリンク用ショートカットボタンを再表示する
+                    $('#videoJumpOverlay').fadeIn(100);
+                }
+            });
+
+            // 💡【おまけの親切機能】閲覧モードの時に、映像セル内のどこかをダブルクリックしてもリンクが開くようにする
+            $('#videoInputField').on('dblclick', function() {
+                if (!isEditMode) {
+                    var url = $(this).val().trim();
+                    if (url !== "") {
+                        if (!url.startsWith("http://") && !url.startsWith("https://")) { url = "https://" + url; }
+                        window.open(url, '_blank', 'noopener,noreferrer');
+                    }
+                }
+            });
+        });
+    </script>
+}
