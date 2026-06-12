@@ -5,71 +5,90 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - teamアプリ</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+        /* 画面全体を縦並びのFlexboxにする */
+        .wrapper {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        /* メイン部分を自動で縦に引き伸ばしてフッターを一番下に押し下げる */
+        .main-content {
+            flex: 1 0 auto;
+        }
+    </style>
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                @if (User.Identity != null && User.Identity.IsAuthenticated)
-                {
-                    <a class="navbar-brand" asp-area="" asp-controller="Search" asp-action="Index">teamアプリ</a>
-                }
-                else
-                {
-                    <a class="navbar-brand" href="#">teamアプリ</a>
-                }
+    <div class="wrapper">
 
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-
-                    @* 💡【不具合修正のキモ】ログインしている時だけ、各種メニューを表示するガードレール *@
+        <header>
+            <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
+                <div class="container-fluid">
                     @if (User.Identity != null && User.Identity.IsAuthenticated)
                     {
-                        <ul class="navbar-nav flex-grow-1">
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Search" asp-action="Index">対戦相手検索</a>
-                            </li>
-                        </ul>
-
-                        <ul class="navbar-nav">
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="UserManagement" asp-action="Index">ユーザー管理</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Logout">ログアウト</a>
-                            </li>
-                        </ul>
+                        <a class="navbar-brand" asp-area="" asp-controller="Search" asp-action="Index">teamアプリ</a>
                     }
                     else
                     {
-                        <ul class="navbar-nav ms-auto">
-                        </ul>
+                        <a class="navbar-brand" href="#">teamアプリ</a>
                     }
 
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                            aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                    <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <ul class="navbar-nav flex-grow-1">
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Search" asp-action="Index">対戦相手検索</a>
+                                </li>
+                            </ul>
+
+                            <ul class="navbar-nav">
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="UserManagement" asp-action="Index">ユーザー管理</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Account" asp-action="Logout">ログアウト</a>
+                                </li>
+                            </ul>
+                        }
+                        else
+                        {
+                            <ul class="navbar-nav ms-auto">
+                            </ul>
+                        }
+                    </div>
                 </div>
-            </div>
-        </nav>
-    </header>
+            </nav>
+        </header>
 
-    <div class="container">
-        <main role="main" class="pb-3">
-
-            @RenderBody()
-
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted text-center mt-5">
-        <div class="container">
-            &copy; 2026 - teamプロジェクト
+        <div class="container main-content">
+            <main role="main" class="pb-3">
+                @RenderBody()
+            </main>
         </div>
-    </footer>
 
+        <footer class="border-top footer text-muted text-center py-3">
+            <div class="container">
+                &copy; 2026 - teamプロジェクト
+            </div>
+        </footer>
+
+    </div>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    @* 💡【エラーを直すための超重要コード】 *@
+    @* これがあることで、Register.cshtml 等に書かれたパスワード切り替え用のスクリプトが正しく読み込まれます *@
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

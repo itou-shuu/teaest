@@ -8,37 +8,68 @@
     @* ユーザーへ入力を促す補助テキスト（段落タグ） *@
     <p>情報を入力してアカウントを作成してください。</p>
 
-    @* asp-action="Register": 「登録する」ボタンが押されたとき、AccountControllerの「Register」アクションへデータをPOST送信する *@
-    <form asp-action="Register" method="post">
+    @* 💡【修正】onsubmit を追加して、送信前に「登録しますか？ はい/いいえ」の確認ダイアログを挟む *@
+    <form asp-action="Register" method="post" onsubmit="return confirm('登録しますか？');">
         @* 脆弱性対策用のセキュリティトークン（隠しフィールド）を自動生成 *@
         @Html.AntiForgeryToken()
-        
+
         @* mb-3: 下方向に少しの余白を空ける、メールアドレス入力用のグループ *@
         <div class="mb-3">
             @* 入力項目の名前（ラベル） *@
-            <label>メールアドレス</label>
+            <label class="form-label">メールアドレス</label>
             @* asp-for="Email": モデルの Email プロパティと連動。form-control: テキストボックスを美しく整えるBootstrapクラス *@
             <input asp-for="Email" class="form-control" />
-            @* メールアドレスの入力エラー（未入力や形式不正など）があった場合に、ここに赤文字（text-danger）でエラーを動的表示する領域 *@
+            @* メールアドレスの入力エラー（未入力や形式不正、重複エラーなど）があった場合に、ここに赤文字（text-danger）でエラーを動的表示する領域 *@
             <span asp-validation-for="Email" class="text-danger"></span>
         </div>
-        
+
         @* mb-3: 下方向に少しの余白を空ける、パスワード入力用のグループ *@
         <div class="mb-3">
             @* 入力項目の名前（ラベル） *@
-            <label>パスワード</label>
-            @* asp-for="Password": パスワードプロパティと連動。type="password": 入力文字が「●」などで隠れるように指定 *@
-            <input asp-for="Password" type="password" class="form-control" />
+            <label class="form-label">パスワード</label>
+
+            @* 入力欄と切り替えボタンを一体化させるためのグループ *@
+            <div class="input-group">
+                @* asp-for="Password": パスワードプロパティと連動。type="password": 入力文字が「●」などで隠れるように指定 *@
+                <input asp-for="Password" type="password" id="passwordInput" class="form-control" />
+
+                @* 可視化・不可視化を切り替えるボタン（type="button" を指定してフォーム送信を防ぐ） *@
+                <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                    <span id="eyeIcon">👁‍🗨</span>
+                </button>
+            </div>
+
             @* パスワードの入力エラー（桁数不足など）があった場合に、ここに赤文字（text-danger）でエラーを動的表示する領域 *@
             <span asp-validation-for="Password" class="text-danger"></span>
         </div>
-        
+
         @* type="submit": フォームを送信するためのボタン、btn-success: 緑色のBootstrapボタンデザインを適用 *@
         <button type="submit" class="btn btn-success">登録する</button>
     </form>
-    
+
     @* 区切り用の水平線 *@
     <hr />
     @* asp-action="Login": すでにアカウントを持っている人のために、ログイン画面（Loginアクション）へ戻るためのリンクを配置 *@
     <a asp-action="Login">ログイン画面に戻る</a>
 </div>
+
+@* パスワードの表示・非表示を切り替えるJavaScriptコード *@
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#togglePassword').on('click', function () {
+                const passwordInput = $('#passwordInput');
+                const eyeIcon = $('#eyeIcon');
+
+                // 現在のtype属性に応じて、text（表示）とpassword（非表示）を切り替える
+                if (passwordInput.attr('type') === 'password') {
+                    passwordInput.attr('type', 'text');
+                    eyeIcon.text('👁'); // 表示状態のアイコンに変更
+                } else {
+                    passwordInput.attr('type', 'password');
+                    eyeIcon.text('👁‍🗨'); // 非表示状態のアイコンに戻す
+                }
+            });
+        });
+    </script>
+}
