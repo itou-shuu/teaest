@@ -35,7 +35,7 @@ namespace team.Controllers // このファイルのクラスが team.Controllers
                     new Claim(ClaimTypes.Name, user.Email)
                 }; // ログインするユーザーの情報のリストを作成しています
 
-                var claimsIdentity = new ClaimsIdentity(claims, "MyCookieAuth"); // 创建した情報のリストをまとめ、「MyCookieAuth（ブラウザに情報を保存）」という認証方式の身分証明書を作成します
+                var claimsIdentity = new ClaimsIdentity(claims, "MyCookieAuth"); // 作成した情報のリストをまとめ、「MyCookieAuth（ブラウザに情報を保存）」という認証方式の身分証明書を作成します
 
                 await HttpContext.SignInAsync("MyCookieAuth", // 身分証明書を元に、実際のログイン処理を行います。ブラウザに認証用のクッキー
                     new ClaimsPrincipal(claimsIdentity)); // が発行され、以後ブラウザはログイン状態として認識されます
@@ -89,7 +89,7 @@ namespace team.Controllers // このファイルのクラスが team.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(int id) // アカウント削除（退会）処理を行うアクション
         {
             // 1. セッションから、今操作している人のIDを取り出す
             int? currentLoginUserId = HttpContext.Session.GetInt32("LoginUserId");
@@ -102,12 +102,12 @@ namespace team.Controllers // このファイルのクラスが team.Controllers
                 // 3. 消したIDが「自分自身」だったら
                 if (currentLoginUserId == id)
                 {
-                    // すでに上にある「Logout」の処理へ横流しして、安全にログイン画面へ飛ばす
+                    // 💡 すでに上にある「Logout」の処理へ横流しして、クッキーとセッションを安全に消してからログイン画面へ飛ばす
                     return RedirectToAction("Logout");
                 }
             }
 
-            // 自分以外（管理者が他の人を消したなど）なら、ユーザー一覧画面（仮）に戻す
+            // 自分以外（管理者が他の人を消したなど）なら、ユーザー一覧画面（検索画面）に戻す
             return RedirectToAction("Index", "Search");
         }
     }

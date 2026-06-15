@@ -51,19 +51,20 @@ namespace team.Controllers // このクラスが所属する名前空間（コ�
             return View(viewModel); // ユーザー一覧の詰まったビューモデルを渡して、Indexビューを表示する
         }
 
-        // 指定されたIDのユーザーを削除するためのGETアクション
-        [HttpGet]
+        // 💡【重要修正】安全のため [HttpPost] に変更し、セキュリティトークン検証を追加
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Delete(int id)
         {
-            // 💡【修正ポイント】他人のIDを消そうとした場合
+            // 💡 他人のIDを消そうとした場合
             if (id != LoginUserId)
             {
-                // 💡 画面に表示するための警告メッセージをセットして、安全に一覧画面に押し戻す！
+                // 画面に表示するための警告メッセージをセットして、安全に一覧画面に押し戻す！
                 TempData["ErrorMessage"] = "他人のアカウントを削除する権限はありません！";
                 return RedirectToAction("Index");
             }
 
-            // 💡自分のIDと一致した場合のみ、以下の削除処理が安全に実行される
+            // 💡 自分のIDと一致した場合のみ、以下の削除処理が安全に実行される
             var user = _context.Accounts.FirstOrDefault(u => u.Id == id);
 
             if (user != null) // 指定されたIDのユーザーがデータベースに存在した場合
@@ -72,6 +73,11 @@ namespace team.Controllers // このクラスが所属する名前空間（コ�
                 _context.SaveChanges(); // データベースへの削除処理を確定・保存する
 
                 TempData["SuccessMessage"] = "アカウントを削除しました。";
+
+                // 💡【ここが一番のポイント！】
+                // 自分自身のデータを消したあとは、ログイン状態をクリアするために
+                // AccountController の Logout アクションへ横流し（リダイレクト）する！
+                return RedirectToAction("Logout", "Account");
             }
 
             return RedirectToAction("Index");
