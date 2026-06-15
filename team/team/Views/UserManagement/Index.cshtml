@@ -47,19 +47,29 @@
                     <td>@user.Id</td>
                     @* ループ中のユーザーの「UserName（中身はEmail）」をセルに表示 *@
                     <td>@user.UserName</td>
-                    @* 操作ボタン（削除リンク）を配置するセル *@
+                    @* 操作ボタン（削除フォーム）を配置するセル *@
                     <td>
+                        @* 💡【重要修正】404エラーを防ぐため、aタグからformタグによるPOST送信に書き換えました *@
                         @* asp-controller: 遷移先のコントローラー名、asp-action: 実行するアクション名 *@
-                        @* asp-route-id: 削除対象を特定するために、URLパラメーターとしてユーザーのIdを付与する（例: /UserManagement/Delete/5） *@
-                        @* class: 小さめ（btn-sm）で、赤枠（btn-outline-danger）のBootstrapボタンデザインを適用 *@
-                        @* onclick: ボタンがクリックされた際、ブラウザ標準の確認ダイアログを表示し、「キャンセル」が押されたら削除処理を中断（falseを返す）するJavaScript *@
-                        <a asp-controller="UserManagement"
-                           asp-action="Delete"
-                           asp-route-id="@user.Id"
-                           class="btn btn-sm btn-outline-danger"
-                           onclick="return confirm('本当にこのユーザーを削除しますか？');">
-                            削除
-                        </a>
+                        @* asp-route-id: 削除対象を特定するために、ユーザーのIdを付与する（例: /UserManagement/Delete/5） *@
+                        @* method="post": データを裏側で安全に送信する方式を指定 *@
+                        @* onsubmit: ボタンがクリックされた際、ブラウザ標準の確認ダイアログを表示し、「キャンセル」が押されたら送信を中断（falseを返す）するJavaScript *@
+                        <form asp-controller="UserManagement"
+                              asp-action="Delete"
+                              asp-route-id="@user.Id"
+                              method="post"
+                              onsubmit="return confirm('本当にこのユーザーを削除（退会）しますか？\n削除後は自動的にログイン画面に戻ります。');"
+                              class="d-inline">
+
+                            @* 💡 CSRF対策トークン（コントローラー側の[ValidateAntiForgeryToken]とセットで必須のセキュリティ対策） *@
+                            @Html.AntiForgeryToken()
+
+                            @* class: 小さめ（btn-sm）で、赤枠（btn-outline-danger）のBootstrapボタンデザインを適用 *@
+                            @* type="submit": フォームのデータを送信するためのボタン *@
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                削除
+                            </button>
+                        </form>
                     </td>
                 </tr>
             }
